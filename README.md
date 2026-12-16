@@ -39,10 +39,8 @@ a bare commit is never used):
 pnpm add github:evocaslab/extension-kit#v0.1.1
 ```
 
-pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. The
-repository is private for now: the machine or CI that installs needs read access to it (a logged-in `gh`, or a token
-in the git credential helper). A semver range (`#semver:^0.1.0`) also works, but the exact tag is preferred. The
-packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
+pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
+(`#semver:^0.1.0`) also works, but the exact tag is preferred. The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
 dependency, needed only for `useEscape` and `useStored`.
 
 ```ts
@@ -70,6 +68,13 @@ it("says the same things in both languages", () => {
 
 It reports missing keys, extra keys, empty texts and different `{placeholders}`. `catalogueTexts` turns a
 `_locales/<code>/messages.json` into the same shape, so the manifest's texts are checked the same way.
+
+## Use with AI agents
+
+The repo ships one agent skill, [skills/extension-kit/SKILL.md](skills/extension-kit/SKILL.md): when to reach for each
+package and how to install and import it. It runs no scripts and fetches nothing. Copy the `skills/extension-kit`
+folder into your agent's skills directory (for Claude Code, `.claude/skills/`). This repo's own rules for agents are in
+[AGENTS.md](AGENTS.md); the parts and their boundaries are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Develop
 
