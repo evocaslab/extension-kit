@@ -10,7 +10,25 @@ Shared TypeScript packages for browser extensions. Small, app-neutral, with thei
 | `i18n` | `@evocaslab/extension-kit/i18n` | English and Ukrainian: `createTranslator` with fallback to English, `pickLocale`, the kit's generic words, `expectLocaleParity` to check an app's own locale files |
 | `nextcloud` | `@evocaslab/extension-kit/nextcloud` | WebDAV and OCS through the signed-in session and request token: folder address, session, listing, read, create without overwrite, permission check, with worded errors in English and Ukrainian |
 
-Each package lives in `packages/<name>/src` with its tests beside the code. The four do not import each other.
+Each package lives in `packages/<name>/src` with its tests beside the code. The four do not import each other; a test
+(`packages/independence.test.ts`) fails when one package's sources import another.
+
+## Without Nextcloud
+
+Nextcloud is optional. An extension that does not talk to a Nextcloud server imports only the subpaths it uses; the
+bundler leaves `nextcloud` out, and nothing in `shell`, `theme` or `i18n` needs it:
+
+```ts
+import { createShell, viewOf } from "@evocaslab/extension-kit/shell";
+import { startTheme } from "@evocaslab/extension-kit/theme";
+import { createTranslator, genericEn, genericUk } from "@evocaslab/extension-kit/i18n";
+```
+
+## One package, not four
+
+The kit stays one installable package with subpath exports. It splits into separate npm packages only when the four
+must be versioned apart (for example, `nextcloud` needs a breaking change that `shell` consumers should not take).
+Until then one tag, one lock-file entry and one release note are less work for every consumer.
 
 ## Install
 
