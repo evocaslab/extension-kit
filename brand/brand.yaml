@@ -1,0 +1,20 @@
+# Brand words of extension-kit. DRAFT: a working name, no mark and no colours yet. Prose: ../docs/brand.md.
+schema: 1
+
+languages:
+  - {code: en, label: Eng, name: English}
+default_language: en
+
+name:
+  en: extension-kit
+tagline:
+  en: "The shared parts of a browser extension, done once."
+mission:
+  en: Gives browser extensions small, tested, app-neutral parts for their page, theme, words and Nextcloud access.
+vision:
+  en: A browser extension needs only its own logic; everything every extension needs comes from one trusted kit.
+values:
+  - en: Small and app-neutral. Each part does one job and knows nothing about the app that uses it.
+  - en: Explicit inputs. A browser object, a storage area or a fetch function is an argument, never a hidden global.
+  - en: Tested alone. Each package has its own tests and stays usable without the others.
+  - en: Accessible by default. Themes are contrast-checked and words come in English and Ukrainian.
