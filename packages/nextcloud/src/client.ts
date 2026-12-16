@@ -29,6 +29,8 @@ export interface Options {
   fetch?: typeof fetch;
   /** Defaults to `DOMParser` (a page has it; a service worker has not). */
   parseXml?: (text: string) => Document;
+  /** `createFile` only: replace a file of that name (default off: an existing file is refused as `error.exists`). */
+  overwrite?: boolean;
 }
 
 /** The folder behind an address copied from the browser while the folder is open in Nextcloud Files. */
@@ -215,7 +217,7 @@ export async function readFile(
   return new Uint8Array(await res.arrayBuffer());
 }
 
-/** Upload a new file; an existing file of that name is never overwritten. */
+/** Upload a file; an existing file of that name is refused (`error.exists`) unless `options.overwrite` is true. */
 export async function createFile(
   folder: Folder,
   session: Session,
@@ -228,11 +230,18 @@ export async function createFile(
     davUrl(folder, session.user, name),
     {
       method: "PUT",
-      headers: { requesttoken: session.token, "If-None-Match": "*", "Content-Type": contentType },
+      headers: {
+        requesttoken: session.token,
+        ...(options.overwrite ? {} : { "If-None-Match": "*" }),
+        "Content-Type": contentType,
+      },
       body: new Blob([data.slice()]),
     },
     options,
   );
+  if (res.status === 412 && !options.overwrite) {
+    throw new NextcloudError("error.exists", { name });
+  }
   if (res.status !== 201 && res.status !== 204) {
     throw await refused(res, session, "error.save", { name, why: why(res.status, true) });
   }

@@ -5,6 +5,13 @@ while `0.x`).
 
 ## [Unreleased]
 
+### Changed
+
+- `nextcloud`: `createFile` takes `options.overwrite` (default off: the `If-None-Match: *` header stays). A name clash
+  (412) is its own error, `error.exists` (English and Ukrainian wording), instead of `error.save` with `why.412`.
+  Migration: an app that told a clash by the reason inside `error.save` now checks `error.exists`; add the key to
+  any own dictionary.
+
 ### Tests
 
 - A test that fails when one package's sources import another; the README names the subpaths a non-Nextcloud

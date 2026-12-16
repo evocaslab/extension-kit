@@ -176,9 +176,21 @@ describe("a refused save", () => {
     expect(serverReason(sabre("<s:message/><s:x>y</s:x>"), TOKEN)).toBeUndefined();
   });
 
-  it("keeps our own wording for a file that exists", async () => {
-    const text = await failure(412, sabre("<s:message>An If-None-Match header was specified</s:message>"));
-    expect(text).toBe("Could not save report.pdf: a file with that name already exists; choose another file name.");
+  it("reports a name clash as its own error kind, in our own wording", async () => {
+    const body = sabre("<s:message>An If-None-Match header was specified</s:message>");
+    expect(await failure(412, body)).toBe("Could not save report.pdf: a file with that name already exists.");
+    await expect(
+      createFile(folder, session, "report.pdf", new Uint8Array([1]), "application/pdf", answer(412, body).options),
+    ).rejects.toMatchObject({ text: { key: "error.exists", params: { name: "report.pdf" } } });
+  });
+
+  it("overwrites only when asked: no If-None-Match header", async () => {
+    const fake = answer(201, "");
+    await createFile(folder, session, "a.pdf", new Uint8Array([1]), "application/pdf", {
+      ...fake.options,
+      overwrite: true,
+    });
+    expect(fake.seen[0]?.init.headers).toEqual({ requesttoken: TOKEN, "Content-Type": "application/pdf" });
   });
 });
 
