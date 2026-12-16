@@ -21,10 +21,8 @@ a bare commit is never used):
 pnpm add github:evocaslab/extension-kit#v0.1.1
 ```
 
-pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. The
-repository is private for now: the machine or CI that installs needs read access to it (a logged-in `gh`, or a token
-in the git credential helper). A semver range (`#semver:^0.1.0`) also works, but the exact tag is preferred. The
-packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
+pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
+(`#semver:^0.1.0`) also works, but the exact tag is preferred. The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
 dependency, needed only for `useEscape` and `useStored`.
 
 ```ts
