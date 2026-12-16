@@ -3,6 +3,13 @@
 All notable changes are listed here; versions follow [SemVer](https://semver.org/) (a breaking change is a minor bump
 while `0.x`).
 
+## [0.1.1] - 2026-12-16
+
+### Fixed
+
+- The `files` list left the sources out of a git install; the whole `packages` folder is shipped now. Use 0.1.1:
+  0.1.0 installs without the packages.
+
 ## [0.1.0] - 2026-12-16
 
 First release: four app-neutral packages, installable by git tag.

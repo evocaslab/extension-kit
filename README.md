@@ -18,7 +18,7 @@ The kit is one package at the repository root; the four packages are its subpath
 a bare commit is never used):
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.1.0
+pnpm add github:evocaslab/extension-kit#v0.1.1
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. The
