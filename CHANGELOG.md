@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes are listed here; versions follow [SemVer](https://semver.org/) (a breaking change is a minor bump
+while `0.x`).
+
+## [0.1.0] - 2026-12-16
+
+First release: four app-neutral packages, installable by git tag.
+
+### Added
+
+- `shell`: one app page as pop-up, side panel, tab or window (`createShell`), `useEscape`, `useStored`, `writeRelease`.
+- `theme`: system, light and dark, contrast-checked colour tokens (`tokens.css`).
+- `i18n`: English and Ukrainian, fallback to English, `expectLocaleParity` for an app's own locale files.
+- `nextcloud`: WebDAV and OCS through the signed-in session and request token, folder listing, worded errors.
