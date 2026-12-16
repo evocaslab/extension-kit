@@ -3,6 +3,13 @@
 All notable changes are listed here; versions follow [SemVer](https://semver.org/) (a breaking change is a minor bump
 while `0.x`).
 
+## [Unreleased]
+
+### Tests
+
+- A test that fails when one package's sources import another; the README names the subpaths a non-Nextcloud
+  extension needs and records the decision to keep one package with subpaths.
+
 ## [0.1.1] - 2026-12-16
 
 ### Fixed
