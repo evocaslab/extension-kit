@@ -1,0 +1,43 @@
+/* Colour tokens of the kit (packages/theme/src/tokens.ts holds the same values; a test compares them).
+   `data-theme="light"` or `"dark"` on <html> forces a mode; without it the page follows the system. */
+:root {
+  color-scheme: light dark;
+  --kit-ink: #1a1a1a;
+  --kit-muted: #595e66;
+  --kit-paper: #ffffff;
+  --kit-surface: #f3f4f6;
+  --kit-primary: #1a5fb4;
+  --kit-on-primary: #ffffff;
+  --kit-primary-text: #1a5fb4;
+  --kit-danger: #a1260d;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --kit-ink: #eceef1;
+  --kit-muted: #a9afb8;
+  --kit-paper: #16181d;
+  --kit-surface: #21252c;
+  --kit-primary: #8ab4f8;
+  --kit-on-primary: #0b1a30;
+  --kit-primary-text: #8ab4f8;
+  --kit-danger: #ff9b8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --kit-ink: #eceef1;
+    --kit-muted: #a9afb8;
+    --kit-paper: #16181d;
+    --kit-surface: #21252c;
+    --kit-primary: #8ab4f8;
+    --kit-on-primary: #0b1a30;
+    --kit-primary-text: #8ab4f8;
+    --kit-danger: #ff9b8a;
+  }
+}
+body {
+  background: var(--kit-paper);
+  color: var(--kit-ink);
+}

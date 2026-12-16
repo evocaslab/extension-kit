@@ -1,0 +1,43 @@
+{
+  "name": "@evocaslab/extension-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared TypeScript packages for browser extensions: app shell, theme, i18n and Nextcloud access",
+  "license": "MIT OR Apache-2.0",
+  "packageManager": "pnpm@12.21.0",
+  "exports": {
+    "./shell": "./packages/shell/src/index.ts",
+    "./theme": "./packages/theme/src/index.ts",
+    "./theme/tokens.css": "./packages/theme/src/tokens.css",
+    "./i18n": "./packages/i18n/src/index.ts",
+    "./nextcloud": "./packages/nextcloud/src/index.ts"
+  },
+  "files": [
+    "packages/*/src",
+    "!packages/*/src/*.test.ts"
+  ],
+  "scripts": {
+    "lint": "eslint --max-warnings 0 .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.46"
+  }
+}
