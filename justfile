@@ -18,6 +18,11 @@ q-check:
 q-fast:
     prek run
 
+# Bulwark static scan, public preset; needs `bulwark` on PATH and BULWARK_RULES set to its rules directory
+[group('quality')]
+q-bulwark:
+    prek run bulwark --hook-stage manual --all-files
+
 # Types, lint and unit tests of all four packages, without the other hooks
 [group('quality')]
 q-ts:
