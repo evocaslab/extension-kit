@@ -26,3 +26,11 @@ consumer installs and pins it.
   Migration line.
 - Never commit a secret (the gitleaks hook stops it); a real hit is rotated, never allowlisted.
 - This repository is meant to be public: no private names, hostnames, accounts or links to private repositories.
+
+## Tasks live in HQ
+
+This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`,
+exported at `9a81dee8d6deb520c2a5ba8e4bda4a9aa97b02a1`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
+`backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
+text of an item: `git show 9a81dee8d6deb520c2a5ba8e4bda4a9aa97b02a1:docs/backlog/<id>.md`. Practice:
+[tasks-in-hq](https://github.com/evocaslab/hq/blob/main/practices/tasks-in-hq.md).
