@@ -10,6 +10,5 @@ dist/
 
 # Worktrees and editor folders
 .worktrees/
-.claude/
 .idea/workspace.xml
 .vscode/
