@@ -24,16 +24,4 @@ workflow checks the tag equals the version and creates a GitHub release. Consume
 
 ## User stories
 
-Status: `built` means each Given/When/Then line is covered by a test beside the code.
-
-| Id | Goal | Actor | Status |
-| --- | --- | --- | --- |
-| US-1 | open the same app page as pop-up, side panel, tab or window | extension developer | built (`packages/shell/src/shell.test.ts`) |
-| US-2 | keep a value in storage and share it between pages | extension developer | built (`packages/shell/src`) |
-| US-3 | update an unpacked extension folder from a release | extension developer | built (`packages/shell/src/release.test.ts`) |
-| US-4 | follow the system theme, or force light or dark, with readable text | extension user | built (`packages/theme/src`) |
-| US-5 | read the extension in English or Ukrainian, with English as fallback | extension user | built (`packages/i18n/src`) |
-| US-6 | fail a test when a locale file misses a key or a placeholder | extension developer | built (`packages/i18n/src`) |
-| US-7 | list, read and create files in a Nextcloud folder without a password prompt | extension user | built (`packages/nextcloud/src`) |
-
-Not stories (yet): other languages, other cloud services, a built (compiled) distribution.
+The goals each package serves, with their status and tests, are in [docs/user-stories.md](docs/user-stories.md).
