@@ -1,0 +1,262 @@
+// Nextcloud through the person's own signed-in session: the session cookies of this browser plus the request token
+// that the Files page carries, the same way the web interface calls WebDAV. No password, app password or API key, and
+// `cache: "no-store"` keeps the documents out of the browser's disk cache.
+
+import { NextcloudError } from "./errors";
+import type { Message, NextcloudKey } from "./errors";
+
+export interface Folder {
+  /** Server address including a sub-path, without a trailing slash. */
+  base: string;
+  /** Folder inside the person's files: `/` or `/Reports/2026`. */
+  dir: string;
+}
+
+export interface Entry {
+  name: string;
+  size: number;
+  modified: string;
+}
+
+export interface Session {
+  user: string;
+  token: string;
+}
+
+/** What the calls may be given instead of the browser's own. */
+export interface Options {
+  /** Defaults to the global `fetch`. */
+  fetch?: typeof fetch;
+  /** Defaults to `DOMParser` (a page has it; a service worker has not). */
+  parseXml?: (text: string) => Document;
+}
+
+/** The folder behind an address copied from the browser while the folder is open in Nextcloud Files. */
+export function parseFolderUrl(input: string): Folder {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    throw new NextcloudError("error.url");
+  }
+  if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
+    throw new NextcloudError("error.https");
+  }
+  const found = /^(.*?)(?:\/index\.php)?\/apps\/files(?:\/|$)/.exec(url.pathname);
+  if (!found) {
+    throw new NextcloudError("error.notFiles");
+  }
+  const parts = (url.searchParams.get("dir") ?? "/").split("/").filter((p) => p !== "");
+  if (parts.some((p) => p === "." || p === "..")) {
+    throw new NextcloudError("error.path");
+  }
+  return { base: `${url.origin}${found[1] ?? ""}`, dir: `/${parts.join("/")}` };
+}
+
+/** Where a result goes: the folder itself, or with an address another folder of the same server. */
+export function saveFolder(source: Folder, address: string): Folder {
+  if (address.trim() === "") {
+    return source;
+  }
+  const target = parseFolderUrl(address);
+  if (target.base !== source.base) {
+    throw new NextcloudError("error.saveServer");
+  }
+  return target;
+}
+
+/** The host permission to ask for: this server only. */
+export function originPattern(folder: Folder): string {
+  const url = new URL(folder.base);
+  return `${url.protocol}//${url.hostname}/*`;
+}
+
+export function unescapeHtml(text: string): string {
+  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+  return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, code: string) => {
+    if (code.startsWith("#")) {
+      const hex = code[1]?.toLowerCase() === "x";
+      return String.fromCodePoint(Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10));
+    }
+    return named[code.toLowerCase()] ?? all;
+  });
+}
+
+/** The user and request token of a Files page's `<head>`; nothing for a sign-in page. */
+export function parseSession(html: string): Session | undefined {
+  const head = /<head\b[^>]*>/i.exec(html)?.[0] ?? "";
+  const token = /\sdata-requesttoken="([^"]*)"/.exec(head)?.[1];
+  const user = /\sdata-user="([^"]*)"/.exec(head)?.[1];
+  return token && user ? { token: unescapeHtml(token), user: unescapeHtml(user) } : undefined;
+}
+
+export function davUrl(folder: Folder, user: string, name = ""): string {
+  const parts = [user, ...folder.dir.split("/"), name].filter((p) => p !== "").map(encodeURIComponent);
+  return `${folder.base}/remote.php/dav/files/${parts.join("/")}${name === "" ? "/" : ""}`;
+}
+
+async function send(url: string, init: RequestInit, options: Options): Promise<Response> {
+  try {
+    return await (options.fetch ?? fetch)(url, { ...init, credentials: "include", cache: "no-store" });
+  } catch {
+    throw new NextcloudError("error.unreachable");
+  }
+}
+
+function why(status: number, saving = false): Message {
+  switch (status) {
+    case 401:
+      return { key: "why.401" };
+    case 403:
+      return { key: saving ? "why.save403" : "why.403" };
+    case 404:
+      return { key: "why.404" };
+    case 412:
+      return { key: "why.412" };
+    case 413:
+      return { key: "why.413" };
+    case 423:
+      return { key: "why.423" };
+    case 507:
+      return { key: "why.507" };
+    default:
+      return { key: "why.other", params: { status } };
+  }
+}
+
+/**
+ * The reason in a Sabre error body (`<s:message>`), on one line, without the request token or anything else that looks
+ * like a token; `undefined` for an empty reason and for any other body (a proxy's error page).
+ */
+export function serverReason(body: string, token: string): string | undefined {
+  if (!body.includes("http://sabredav.org/ns")) {
+    return undefined;
+  }
+  const found = /<(?:[\w-]+:)?message(?:\s[^>]*)?(?<!\/)>([\s\S]*?)<\/(?:[\w-]+:)?message>/.exec(body)?.[1];
+  const reason = unescapeHtml(found ?? "")
+    .replaceAll(token, "[...]")
+    .replace(/[\w+/=:-]*[A-Za-z0-9+=]{32,}[\w+/=:-]*/g, "[...]")
+    .replace(/\s+/g, " ")
+    .trim();
+  return reason === "" ? undefined : reason.slice(0, 300);
+}
+
+/** The error of a refused request: what happened and what to do, followed by the server's own reason if it gave one. */
+async function refused(res: Response, session: Session, key: NextcloudKey, params: NonNullable<Message["params"]>) {
+  // 412 is the "do not overwrite" condition: the server's wording about it helps nobody.
+  const reason = res.status === 412 ? undefined : serverReason(await res.text().catch(() => ""), session.token);
+  return reason === undefined
+    ? new NextcloudError(key, params)
+    : new NextcloudError("error.withReason", { error: { key, params }, reason });
+}
+
+/** Opens the session of the signed-in person from the Files page. */
+export async function openSession(folder: Folder, options: Options = {}): Promise<Session> {
+  const page = await send(`${folder.base}/index.php/apps/files/`, { method: "GET" }, options);
+  const session = page.ok ? parseSession(await page.text()) : undefined;
+  if (!session) {
+    throw new NextcloudError("error.signIn");
+  }
+  return session;
+}
+
+/** The files of the folder, by name (natural order). `~$name` lock files of desktop editors are left out. */
+export async function listFiles(folder: Folder, session: Session, options: Options = {}): Promise<Entry[]> {
+  const res = await send(
+    davUrl(folder, session.user),
+    {
+      method: "PROPFIND",
+      headers: { requesttoken: session.token, Depth: "1", "Content-Type": "application/xml" },
+      body:
+        '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop>' +
+        "<d:resourcetype/><d:getcontentlength/><d:getlastmodified/></d:prop></d:propfind>",
+    },
+    options,
+  );
+  if (res.status !== 207) {
+    throw await refused(res, session, "error.list", { why: why(res.status) });
+  }
+  const text = await res.text();
+  const xml = options.parseXml ? options.parseXml(text) : new DOMParser().parseFromString(text, "application/xml");
+  const entries: Entry[] = [];
+  for (const item of xml.getElementsByTagNameNS("DAV:", "response")) {
+    const field = (tag: string) => item.getElementsByTagNameNS("DAV:", tag)[0]?.textContent ?? "";
+    const href = field("href");
+    if (item.getElementsByTagNameNS("DAV:", "collection").length > 0 || href.endsWith("/")) {
+      continue;
+    }
+    const name = decodeURIComponent(href.slice(href.lastIndexOf("/") + 1));
+    if (!name.startsWith("~$")) {
+      entries.push({ name, size: Number(field("getcontentlength")), modified: field("getlastmodified") });
+    }
+  }
+  return entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+
+/** The entries whose name ends with one of the extensions (`[".docx"]`), compared without case. */
+export function withExtension(entries: readonly Entry[], extensions: readonly string[]): Entry[] {
+  return entries.filter((entry) => extensions.some((extension) => entry.name.toLowerCase().endsWith(extension)));
+}
+
+export async function readFile(
+  folder: Folder,
+  session: Session,
+  name: string,
+  options: Options = {},
+): Promise<Uint8Array> {
+  const res = await send(
+    davUrl(folder, session.user, name),
+    { method: "GET", headers: { requesttoken: session.token } },
+    options,
+  );
+  if (!res.ok) {
+    throw await refused(res, session, "error.read", { name, why: why(res.status) });
+  }
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/** Upload a new file; an existing file of that name is never overwritten. */
+export async function createFile(
+  folder: Folder,
+  session: Session,
+  name: string,
+  data: Uint8Array,
+  contentType = "application/octet-stream",
+  options: Options = {},
+): Promise<void> {
+  const res = await send(
+    davUrl(folder, session.user, name),
+    {
+      method: "PUT",
+      headers: { requesttoken: session.token, "If-None-Match": "*", "Content-Type": contentType },
+      body: new Blob([data.slice()]),
+    },
+    options,
+  );
+  if (res.status !== 201 && res.status !== 204) {
+    throw await refused(res, session, "error.save", { name, why: why(res.status, true) });
+  }
+}
+
+/**
+ * Whether this account may create files in the folder (`oc:permissions` of the folder itself holds `C`);
+ * `undefined` when the server does not say.
+ */
+export async function mayCreate(folder: Folder, session: Session, options: Options = {}): Promise<boolean | undefined> {
+  const res = await send(
+    davUrl(folder, session.user),
+    {
+      method: "PROPFIND",
+      headers: { requesttoken: session.token, Depth: "0", "Content-Type": "application/xml" },
+      body:
+        '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop>' +
+        "<oc:permissions/></d:prop></d:propfind>",
+    },
+    options,
+  );
+  if (res.status !== 207) {
+    throw await refused(res, session, "error.folder", { dir: folder.dir, why: why(res.status) });
+  }
+  const letters = /<(?:[\w-]+:)?permissions(?:\s[^>]*)?(?<!\/)>([A-Z]+)</.exec(await res.text())?.[1];
+  return letters?.includes("C");
+}

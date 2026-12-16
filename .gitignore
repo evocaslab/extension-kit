@@ -1,0 +1,14 @@
+# Dependencies
+node_modules
+dist/
+*.zip
+
+# Local secrets and signing keys never belong here
+.env
+.env.*
+*.pem
+
+# Worktrees and editor folders
+.worktrees/
+.idea/workspace.xml
+.vscode/

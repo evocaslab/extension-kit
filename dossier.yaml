@@ -1,0 +1,20 @@
+# The repo dossier: which documents explain this repo. Checked by `dossier check`.
+schema: 1
+kind: library
+parts:
+  identity:
+    exempt: a code library without a brand of its own
+  purpose:
+    present: [README.md]
+  reasoning:
+    exempt: the reasoning is in each package's README; no design notes yet
+  design:
+    exempt: four small packages, described in the README
+  contract:
+    exempt: no release yet; a changelog starts with the first version
+  trust:
+    present: [LICENSE, LICENSE-MIT, LICENSE-APACHE, SECURITY.md]
+  help:
+    exempt: one maintainer and no outside contributions yet; the README Develop section covers setup
+  agents:
+    present: [AGENTS.md]
