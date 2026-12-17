@@ -5,6 +5,8 @@ while `0.x`).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Changed
 
 - `nextcloud`: `createFile` takes `options.overwrite` (default off: the `If-None-Match: *` header stays). A name clash
