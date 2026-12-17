@@ -12,6 +12,7 @@ export type NextcloudKey =
   | "error.list"
   | "error.read"
   | "error.save"
+  | "error.exists"
   | "error.folder"
   | "error.withReason"
   | "why.401"
