@@ -1,10 +1,31 @@
-# Contributing
+# Contributing to extension-kit
 
-Open an issue or a pull request. The rules for changes are in [AGENTS.md](AGENTS.md); `just q-check` must pass.
+Bug reports and small, focused pull requests are welcome. For a vulnerability, follow [SECURITY.md](SECURITY.md)
+instead of opening an issue.
 
-Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as
-defined in the Apache-2.0 license, is dual licensed `MIT OR Apache-2.0` (documentation: CC BY 4.0), without any
-additional terms or conditions.
+## Set up and check
 
-Every commit of an outside contribution carries a `Signed-off-by` line (`git commit --signoff`): with it you certify
-the [Developer Certificate of Origin 1.1](https://developercertificate.org/). There is no contributor agreement.
+You need `git`, `just`, `prek`, Node.js and pnpm. Then:
+
+```bash
+prek install
+just q-check
+```
+
+`just q-ts` runs only the types, lint and unit tests of the four packages.
+
+## What a change to the kit needs
+
+- A test next to the code (`packages/<name>/src/*.test.ts`) for new behaviour.
+- No app names, app strings or storage keys; every outside thing (browser object, storage, fetch, clock) is an argument.
+- No imports between the four packages (tests may).
+- Both English and Ukrainian texts for a new message.
+- A line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) when a consumer would notice the change.
+
+The boundaries are explained in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Licence and sign-off
+
+A contribution you submit is licensed like the rest of the repository (code `MIT OR Apache-2.0`, documentation
+CC BY 4.0), with no extra terms. Sign off each commit (`git commit --signoff`) to certify the
+[Developer Certificate of Origin 1.1](https://developercertificate.org/); there is no contributor agreement.
