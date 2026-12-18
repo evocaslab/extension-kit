@@ -5,6 +5,13 @@ while `0.x`).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added: modal dialogs
+
+- `shell`: `openModal(dialog, safeAnswer)` shows a native `<dialog>` as a modal, puts the focus on the answer that
+  changes nothing and returns a function that closes it and gives the focus back.
+
 ### Documentation
 
 - `TRADEMARKS.md` (name and logo are not licensed), `CONTRIBUTING.md` (DCO sign-off), REUSE metadata (documentation is

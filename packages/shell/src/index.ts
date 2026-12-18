@@ -4,6 +4,8 @@ export { createShell } from "./shell";
 export type { Shell, ShellBrowser, ShellOptions } from "./shell";
 export { syncStored, useStored } from "./useStored";
 export type { Stored, StoredOptions } from "./useStored";
+export { openModal } from "./openModal";
+export type { ModalElement, Opener } from "./openModal";
 export { useEscape } from "./useEscape";
 export type { Focusable, KeyTarget } from "./useEscape";
 export { contextFromButton, readView, tabContext, viewOf, VIEWS } from "./view";
