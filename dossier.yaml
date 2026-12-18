@@ -7,7 +7,7 @@ parts:
   purpose:
     present: [README.md]
   reasoning:
-    exempt: the reasoning is in each package's README; no design notes yet
+    present: [docs/decisions/]
   design:
     exempt: four small packages, described in the README
   contract:
@@ -18,3 +18,5 @@ parts:
     present: [CONTRIBUTING.md]
   agents:
     present: [AGENTS.md]
+boundaries: # the four packages never import each other
+  cmd: [pnpm, exec, vitest, run, packages/independence.test.ts]
