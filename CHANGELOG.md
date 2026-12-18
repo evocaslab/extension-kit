@@ -5,6 +5,11 @@ while `0.x`).
 
 ## [Unreleased]
 
+### Documentation
+
+- `TRADEMARKS.md` (name and logo are not licensed), `CONTRIBUTING.md` (DCO sign-off), REUSE metadata (documentation is
+  CC BY 4.0) and a docs site at <https://docs.evocaslab.com/extension-kit/>.
+
 ## [0.2.0] - 2026-12-17
 
 ### Changed

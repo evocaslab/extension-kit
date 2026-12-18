@@ -36,7 +36,7 @@ The kit is one package at the repository root; the four packages are its subpath
 a bare commit is never used):
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.1.1
+pnpm add github:evocaslab/extension-kit#v0.2.0
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
@@ -91,7 +91,9 @@ vulnerability.
 
 ## Licence
 
-Dual licensed under MIT or Apache-2.0, at your option: [LICENSE](LICENSE).
+Code and examples: licensed under either of the Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE)) or the MIT
+license ([LICENSE-MIT](LICENSE-MIT)), at your option. Documentation: CC BY 4.0. The name and logo are not licensed;
+see [TRADEMARKS.md](TRADEMARKS.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Needs
 
