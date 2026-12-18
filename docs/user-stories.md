@@ -138,7 +138,7 @@ accept:
   - gwt: Given the Files page of a signed-in session, when the extension opens, then it reads the server, folder and token.
     test: opens from the Files page and refuses a sign-in page
   - gwt: Given a file that exists, when it is created again, then it is not overwritten and the user is told.
-    test: keeps our own wording for a file that exists
+    test: reports a name clash as its own error kind, in our own wording
 proof:
   cmd: pnpm vitest run packages/nextcloud/src/nextcloud.test.ts
 ```

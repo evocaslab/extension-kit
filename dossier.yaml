@@ -11,10 +11,10 @@ parts:
   design:
     exempt: four small packages, described in the README
   contract:
-    exempt: no release yet; a changelog starts with the first version
+    present: [CHANGELOG.md]
   trust:
-    present: [LICENSE, LICENSE-MIT, LICENSE-APACHE, SECURITY.md]
+    present: [LICENSE, LICENSE-MIT, LICENSE-APACHE, TRADEMARKS.md, SECURITY.md]
   help:
-    exempt: one maintainer and no outside contributions yet; the README Develop section covers setup
+    present: [CONTRIBUTING.md]
   agents:
     present: [AGENTS.md]

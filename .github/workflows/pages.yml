@@ -1,5 +1,5 @@
-# Draft: GitHub runs workflows only from .github/workflows/. Move this file there once the repository is public and
-# set the Pages source to "GitHub Actions". Actions are pinned by commit SHA; Dependabot keeps the pins current.
+# Deploys docs/site/ to GitHub Pages (https://docs.evocaslab.com/extension-kit/). Actions are pinned by commit SHA;
+# Dependabot keeps the pins current.
 name: Pages
 
 on:
