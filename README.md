@@ -5,7 +5,7 @@ Shared TypeScript packages for browser extensions. Small, app-neutral, with thei
 
 | Package | Import | What it gives |
 | --- | --- | --- |
-| `shell` | `@evocaslab/extension-kit/shell` | One app page opened as pop-up, side panel, tab or window (`createShell`, `viewOf`), `useEscape`, `useStored`/`syncStored` (a value kept in storage and shared between pages), `writeRelease` (self-update into the unpacked folder) |
+| `shell` | `@evocaslab/extension-kit/shell` | One app page opened as pop-up, side panel, tab or window (`createShell`, `viewOf`), `useEscape`, `openModal` (a native modal `<dialog>` with a safe first focus), `useStored`/`syncStored` (a value kept in storage and shared between pages), `writeRelease` (self-update into the unpacked folder) |
 | `theme` | `@evocaslab/extension-kit/theme`, `.../theme/tokens.css` | System, light and dark (`startTheme`), the colour tokens as CSS and as data, a contrast check of every text pair (WCAG AA) |
 | `i18n` | `@evocaslab/extension-kit/i18n` | English and Ukrainian: `createTranslator` with fallback to English, `pickLocale`, the kit's generic words, `expectLocaleParity` to check an app's own locale files |
 | `nextcloud` | `@evocaslab/extension-kit/nextcloud` | WebDAV and OCS through the signed-in session and request token: folder address, session, listing, read, create without overwrite, permission check, with worded errors in English and Ukrainian |
@@ -36,7 +36,7 @@ The kit is one package at the repository root; the four packages are its subpath
 a bare commit is never used):
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.2.0
+pnpm add github:evocaslab/extension-kit#v0.3.0
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
