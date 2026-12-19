@@ -27,3 +27,8 @@ q-ommascan:
 [group('quality')]
 q-ts:
     pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test
+
+# Tag vX.Y.Z from a gate-green, landed main; local only (pushing the tag publishes, by hand)
+[group('release')]
+release version:
+    scripts/release.sh "{{ version }}"
