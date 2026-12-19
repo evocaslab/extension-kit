@@ -135,10 +135,11 @@ export function serverReason(body: string, token: string): string | undefined {
   if (!/\sxmlns(?::[\w-]+)?\s*=\s*(["'])http:\/\/sabredav\.org\/ns\1/.test(body)) {
     return undefined;
   }
-  const found = /<(?:[\w-]+:)?message(?:\s[^>]*)?(?<!\/)>([\s\S]*?)<\/(?:[\w-]+:)?message>/.exec(body)?.[1];
+  // Neither attributes nor text hold a raw "<" in XML: stopping there keeps the match linear on a hostile body.
+  const found = /<(?:[\w-]+:)?message(?:\s[^<>]*)?(?<!\/)>([^<]*)<\/(?:[\w-]+:)?message>/.exec(body)?.[1];
   const reason = unescapeHtml(found ?? "")
     .replaceAll(token, "[...]")
-    .replace(/[\w+/=:-]*[A-Za-z0-9+=]{32,}[\w+/=:-]*/g, "[...]")
+    .replace(/[\w+/=:-]{32,}/g, (run) => (/[A-Za-z0-9+=]{32}/.test(run) ? "[...]" : run))
     .replace(/\s+/g, " ")
     .trim();
   return reason === "" ? undefined : reason.slice(0, 300);
