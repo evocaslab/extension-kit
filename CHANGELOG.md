@@ -5,6 +5,10 @@ while `0.x`).
 
 ## [Unreleased]
 
+### Documentation: plain-words README
+
+- `README.md`: add an `In plain words` section explaining what the kit does in everyday terms.
+
 ### Fixed: reading a hostile server answer
 
 - `nextcloud`: reading the server's reason from a refused request takes linear time, also on a hostile body.
