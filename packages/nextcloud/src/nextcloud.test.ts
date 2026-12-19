@@ -176,6 +176,17 @@ describe("a refused save", () => {
     expect(serverReason(sabre("<s:message/><s:x>y</s:x>"), TOKEN)).toBeUndefined();
   });
 
+  it("reads a hostile body in linear time", () => {
+    const openTags = sabre("<message ".repeat(100_000));
+    const unclosed = sabre("<message>".repeat(100_000));
+    const longRuns = sabre(`<s:message>${"abc/".repeat(100_000)}</s:message>`);
+    const started = performance.now();
+    expect(serverReason(openTags, TOKEN)).toBeUndefined();
+    expect(serverReason(unclosed, TOKEN)).toBeUndefined();
+    expect(serverReason(longRuns, TOKEN)).toHaveLength(300);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   it("reports a name clash as its own error kind, in our own wording", async () => {
     const body = sabre("<s:message>An If-None-Match header was specified</s:message>");
     expect(await failure(412, body)).toBe("Could not save report.pdf: a file with that name already exists.");
