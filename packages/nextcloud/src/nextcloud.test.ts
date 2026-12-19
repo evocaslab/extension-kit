@@ -163,6 +163,12 @@ describe("a refused save", () => {
     expect(text).toMatch(/permission\. The server says: Access denied by access control$/);
   });
 
+  it("trusts the Sabre namespace only as a declared xmlns, not as text in the body", () => {
+    const page = "<html><p>see http://sabredav.org/ns</p><message>not from Sabre</message></html>";
+    expect(serverReason(page, TOKEN)).toBeUndefined();
+    expect(serverReason(sabre("<s:message>Denied</s:message>"), TOKEN)).toBe("Denied");
+  });
+
   it("never shows a token from the server's answer", async () => {
     const other = "Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFy:c2VjcmV0";
     const text = await failure(403, sabre(`<s:message>bad ${TOKEN} and ${other}</s:message>`));
