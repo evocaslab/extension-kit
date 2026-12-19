@@ -131,7 +131,8 @@ function why(status: number, saving = false): Message {
  * like a token; `undefined` for an empty reason and for any other body (a proxy's error page).
  */
 export function serverReason(body: string, token: string): string | undefined {
-  if (!body.includes("http://sabredav.org/ns")) {
+  // The Sabre namespace as a declared xmlns value, not a substring anywhere in the body
+  if (!/\sxmlns(?::[\w-]+)?\s*=\s*(["'])http:\/\/sabredav\.org\/ns\1/.test(body)) {
     return undefined;
   }
   const found = /<(?:[\w-]+:)?message(?:\s[^>]*)?(?<!\/)>([\s\S]*?)<\/(?:[\w-]+:)?message>/.exec(body)?.[1];
