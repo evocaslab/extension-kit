@@ -14,7 +14,27 @@ mission:
 vision:
   en: A browser extension needs only its own logic; everything every extension needs comes from one trusted kit.
 values:
-  - en: Small and app-neutral. Each part does one job and knows nothing about the app that uses it.
-  - en: Explicit inputs. A browser object, a storage area or a fetch function is an argument, never a hidden global.
-  - en: Tested alone. Each package has its own tests and stays usable without the others.
-  - en: Accessible by default. Themes are contrast-checked and words come in English and Ukrainian.
+  - word: {en: Small and app-neutral}
+    line: {en: "Each part does one job and knows nothing about the app that uses it."}
+    behaviour: {en: "So we keep app names, app strings and storage keys out of the kit."}
+  - word: {en: Explicit inputs}
+    line: {en: "A browser object, a storage area or a fetch function is an argument, never a hidden global."}
+    behaviour: {en: "So we pass every outside thing in as an argument."}
+  - word: {en: Tested alone}
+    line: {en: "Each package has its own tests and stays usable without the others."}
+    behaviour: {en: "So the four packages do not import each other."}
+  - word: {en: Accessible by default}
+    line: {en: "Themes are contrast-checked and words come in English and Ukrainian."}
+    behaviour: {en: "So a theme ships only with contrast-checked tokens."}
+
+# PLACEHOLDER: the kit has no accepted colours yet. These four roles repeat the repo template's stub palette so the
+# file passes `brandforge check`; replace them when the maintainer accepts a palette.
+roles:
+  paper:      {light: "#F5F8F6", dark: "#0F1714", meaning: {en: Page background}}
+  ink:        {light: "#13201B", dark: "#E6EFEB", meaning: {en: Body text}}
+  primary:    {light: "#0A6B4A", dark: "#4FD1A5", meaning: {en: "The one accent: links, buttons"}}
+  on-primary: {light: "#FFFFFF", dark: "#08201A", meaning: {en: Text on the accent}}
+
+# PLACEHOLDER: no mark yet; `mark.svg` is a plain stand-in square, not a logo.
+assets:
+  - {id: mark, form: mark, path: mark.svg, label: {en: Mark (placeholder)}}

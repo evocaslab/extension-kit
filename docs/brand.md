@@ -14,4 +14,5 @@ maintainer accepts them. The source of the words is `brand/brand.yaml`.
   - Tested alone: each package has its own tests and stays usable without the others.
   - Accessible by default: themes are contrast-checked and words come in English and Ukrainian.
 - Voice: plain and exact; say what is not covered as clearly as what is.
-- Mark and colours: none yet.
+- Mark and colours: none yet. `brand/brand.yaml` holds a placeholder palette and `brand/mark.svg` a stand-in square only
+  so the file passes `brandforge check`; neither is a decision.
