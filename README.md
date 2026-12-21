@@ -9,8 +9,9 @@ Shared TypeScript packages for browser extensions. Small, app-neutral, with thei
 | `theme` | `@evocaslab/extension-kit/theme`, `.../theme/tokens.css` | System, light and dark (`startTheme`), the colour tokens as CSS and as data, a contrast check of every text pair (WCAG AA) |
 | `i18n` | `@evocaslab/extension-kit/i18n` | English and Ukrainian: `createTranslator` with fallback to English, `pickLocale`, the kit's generic words, `expectLocaleParity` to check an app's own locale files |
 | `nextcloud` | `@evocaslab/extension-kit/nextcloud` | WebDAV and OCS through the signed-in session and request token: folder address, session, listing, read, create without overwrite, permission check, with worded errors in English and Ukrainian |
+| `release` | `@evocaslab/extension-kit/release` | Signed releases with Web Crypto only: `parseReleaseMeta` (`release.json`: `version`, `package`, `sha256`, `signature`), `verifyRelease` (SHA-256 and Ed25519 over the raw zip bytes), `planRetention` (which `<package>-<semver>.zip` and `.zip.sig` pairs to delete, keep 1 to 3), `latestRelease` and `downloadAsset` (GitHub Releases through an injected `fetch`, private repositories with a read-only token) |
 
-Each package lives in `packages/<name>/src` with its tests beside the code. The four do not import each other; a test
+Each package lives in `packages/<name>/src` with its tests beside the code. The five do not import each other; a test
 (`packages/independence.test.ts`) fails when one package's sources import another.
 
 ## Without Nextcloud
