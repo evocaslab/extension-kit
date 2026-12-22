@@ -5,6 +5,12 @@ while `0.x`).
 
 ## [Unreleased]
 
+### Added: release package
+
+- `release`: `@evocaslab/extension-kit/release` verifies a signed release (`parseReleaseMeta`, `verifyRelease`: SHA-256
+  and Ed25519 by Web Crypto), plans retention of `<package>-<semver>.zip` and `.zip.sig` pairs (`planRetention`) and reads
+  GitHub Releases through an injected `fetch` (`latestRelease`, `downloadAsset`).
+
 ### Fixed: reading a hostile server answer
 
 - `nextcloud`: reading the server's reason from a refused request takes linear time, also on a hostile body.

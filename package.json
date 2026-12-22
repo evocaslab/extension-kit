@@ -11,7 +11,8 @@
     "./theme": "./packages/theme/src/index.ts",
     "./theme/tokens.css": "./packages/theme/src/tokens.css",
     "./i18n": "./packages/i18n/src/index.ts",
-    "./nextcloud": "./packages/nextcloud/src/index.ts"
+    "./nextcloud": "./packages/nextcloud/src/index.ts",
+    "./release": "./packages/release/src/index.ts"
   },
   "files": [
     "packages"
