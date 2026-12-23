@@ -45,6 +45,12 @@ describe("latestRelease", () => {
     expect(calls[0]?.headers.Authorization).toBeUndefined();
   });
 
+  it("trims every trailing slash of apiBase and keeps the inner ones", async () => {
+    const { fetch, calls } = fake([Response.json(releaseBody)]);
+    await latestRelease({ repo: "o/r", fetch, apiBase: "https://ghe.example//api///" });
+    expect(calls[0]?.url).toBe("https://ghe.example//api/repos/o/r/releases/latest");
+  });
+
   it("throws http with the status", async () => {
     const { fetch } = fake([new Response("no", { status: 404 })]);
     await expect(latestRelease({ repo: "o/r", fetch })).rejects.toMatchObject({ reason: "http", status: 404 });

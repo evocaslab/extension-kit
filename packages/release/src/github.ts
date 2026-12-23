@@ -42,7 +42,14 @@ export class GithubError extends Error {
 
 function base(options: GithubOptions): string {
   if (!/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(options.repo)) throw new GithubError("repo", "expected owner/repo");
-  return (options.apiBase ?? "https://api.github.com").replace(/\/+$/, "");
+  return trimTrailingSlashes(options.apiBase ?? "https://api.github.com");
+}
+
+// A loop, not `/\/+$/`: that expression takes quadratic time on a long run of slashes followed by another character.
+function trimTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === "/") end -= 1;
+  return url.slice(0, end);
 }
 
 function headers(options: GithubOptions, accept: string): Record<string, string> {
