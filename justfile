@@ -23,7 +23,7 @@ q-fast:
 q-ommascan:
     prek run ommascan --hook-stage manual --all-files
 
-# Types, lint and unit tests of all four packages, without the other hooks
+# Types, lint and unit tests of all packages, without the other hooks
 [group('quality')]
 q-ts:
     pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test

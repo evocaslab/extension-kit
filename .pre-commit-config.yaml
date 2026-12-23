@@ -25,7 +25,7 @@ repos:
       - id: gitleaks
   - repo: local
     hooks:
-      # The four packages' own checks: types, lint (strictest typescript-eslint) and unit tests.
+      # The packages' own checks: types, lint (strictest typescript-eslint) and unit tests.
       - id: kit-checks
         name: kit types, lint and unit tests
         entry: bash -c 'pnpm install --frozen-lockfile --silent && pnpm typecheck && pnpm lint && pnpm test'
