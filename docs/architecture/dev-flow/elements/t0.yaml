@@ -3,4 +3,4 @@ kind: component
 name: "T0 commit"
 tags: [tier, initial]
 lane: Commit
-description: "The prek hooks. Blocks the commit."
+description: "The prek hooks; kit-checks runs every package's types, lint and unit tests when their files change. Blocks the commit."
