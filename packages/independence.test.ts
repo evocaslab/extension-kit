@@ -46,7 +46,7 @@ describe("package independence", () => {
 
   it("keeps every package's own sources free of the other packages", () => {
     const owners = readdirSync(packagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-    expect(owners.map((entry) => entry.name).sort()).toEqual(["i18n", "nextcloud", "shell", "theme"]);
+    expect(owners.map((entry) => entry.name).sort()).toEqual(["i18n", "nextcloud", "release", "shell", "theme"]);
     const leaks = owners.flatMap((owner) =>
       sourcesOf(join(packagesDir, owner.name)).flatMap((file) =>
         crossImports(owner.name, file, readFileSync(file, "utf8"), packagesDir).map(

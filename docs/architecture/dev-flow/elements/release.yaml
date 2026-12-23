@@ -3,4 +3,4 @@ kind: component
 name: "Release tag vX.Y.Z"
 tags: [tier, final]
 lane: Release
-description: "just release tags locally; a pushed tag runs release.yml."
+description: "just release tags locally; a pushed tag runs release.yml, which takes the notes from CHANGELOG.md."

@@ -5,6 +5,16 @@ while `0.x`).
 
 ## [Unreleased]
 
+### Added: release package
+
+- `release`: `@evocaslab/extension-kit/release` verifies a signed release (`parseReleaseMeta`, `verifyRelease`: SHA-256
+  and Ed25519 by Web Crypto), plans retention of `<package>-<semver>.zip` and `.zip.sig` pairs (`planRetention`) and reads
+  GitHub Releases through an injected `fetch` (`latestRelease`, `downloadAsset`).
+
+### Changed: GitHub release notes
+
+- A GitHub release now carries the version's `CHANGELOG.md` section instead of generated notes.
+
 ### Documentation: plain-words README
 
 - `README.md`: add an `In plain words` section explaining what the kit does in everyday terms.
