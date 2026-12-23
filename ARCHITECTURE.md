@@ -1,9 +1,9 @@
 # Architecture
 
 extension-kit is one npm-style package at the repository root (`@evocaslab/extension-kit`) whose subpath exports point
-at four source folders. It ships TypeScript source; the consumer's bundler compiles it.
+at one source folder per package. It ships TypeScript source; the consumer's bundler compiles it.
 
-Reviewed against the code on 2026-12-18.
+Reviewed against the code on 2026-12-23.
 
 | Package | Folder | Role | Needs from the app |
 | --- | --- | --- | --- |
@@ -11,10 +11,11 @@ Reviewed against the code on 2026-12-18.
 | `theme` | `packages/theme/src` | system, light and dark themes; colour tokens as CSS and data; contrast check | the root element, a media query, a storage area and key, an event target |
 | `i18n` | `packages/i18n/src` | English and Ukrainian translator with fallback; locale parity check | the app's own message catalogues |
 | `nextcloud` | `packages/nextcloud/src` | WebDAV and OCS through the signed-in session | a fetch function, the page's session |
+| `release` | `packages/release/src` | signed release metadata, signature check, retention plan, GitHub Releases | a fetch function, a public key; a read-only token for a private repository |
 
 ## Boundaries
 
-- The four packages do not import each other. A test may import across packages.
+- The packages do not import each other. A test may import across packages.
 - No hidden globals: every outside thing (browser object, storage, fetch, clock) is an argument.
 - No app names, app strings or storage keys inside the kit.
 - Only `vue` is a peer dependency, optional, used by `useEscape` and `useStored`.

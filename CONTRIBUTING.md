@@ -12,13 +12,13 @@ prek install
 just q-check
 ```
 
-`just q-ts` runs only the types, lint and unit tests of the four packages.
+`just q-ts` runs only the types, lint and unit tests of the packages.
 
 ## What a change to the kit needs
 
 - A test next to the code (`packages/<name>/src/*.test.ts`) for new behaviour.
 - No app names, app strings or storage keys; every outside thing (browser object, storage, fetch, clock) is an argument.
-- No imports between the four packages (tests may).
+- No imports between the packages (tests may).
 - Both English and Ukrainian texts for a new message.
 - A line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) when a consumer would notice the change.
 

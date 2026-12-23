@@ -3,6 +3,23 @@
 Shared TypeScript packages for browser extensions. Small, app-neutral, with their own tests; every input is an argument
 (a browser object, a storage area, a fetch function), nothing is read from a hidden global.
 
+## In plain words
+
+`extension-kit` is a set of tested helper packages for people building browser extensions, so that common jobs are not
+written again for each one.
+
+Think of a shared tool cupboard. Instead of every person making their own tools, the cupboard keeps one set that has
+been checked. You take what your job needs and leave the rest on the shelf. When a tool changes, you decide when to
+swap your old one for the new one.
+
+For example, an extension that saves nothing to a Nextcloud server can use `shell` to open its page as a pop-up or side
+panel, `theme` for light and dark, and `i18n` for English and Ukrainian, and never import `nextcloud`.
+
+Where the analogy breaks:
+
+- You do not carry tools out one by one: you install the whole kit, and your extension imports only the parts it uses.
+- It is not a finished extension: the app, its screens and its own texts are still yours to write.
+
 **Status: beta.** Releases are `0.x` tags: a breaking change is a minor bump ([CHANGELOG.md](CHANGELOG.md)).
 
 | Package | Import | What it gives |
@@ -16,17 +33,6 @@ Shared TypeScript packages for browser extensions. Small, app-neutral, with thei
 Each package lives in `packages/<name>/src` with its tests beside the code. The five do not import each other; a test
 (`packages/independence.test.ts`) fails when one package's sources import another.
 
-## In plain words
-
-Building a browser extension usually means writing the same setup code over and over—opening a page as a pop-up or
-side panel, switching between light and dark themes, keeping English and Ukrainian text in sync, or saving files to
-Nextcloud. `extension-kit` puts those shared TypeScript helpers and UI pieces in one tested place so each extension can
-reuse the same plumbing instead of copy-pasting boilerplate. You install the kit once, import only the parts your
-extension needs, and hand each helper the browser tools it should use (like storage or network fetch). It is meant for
-anyone building browser extensions who wants reliable, ready-made basics without tying their app to hidden global
-settings. For example, an extension that never talks to Nextcloud can use just the window, theme, and language pieces
-and leave the Nextcloud part out completely.
-
 ## Without Nextcloud
 
 Nextcloud is optional. An extension that does not talk to a Nextcloud server imports only the subpaths it uses; the
@@ -38,9 +44,9 @@ import { startTheme } from "@evocaslab/extension-kit/theme";
 import { createTranslator, genericEn, genericUk } from "@evocaslab/extension-kit/i18n";
 ```
 
-## One package, not four
+## One package, not several
 
-The kit stays one installable package with subpath exports. It splits into separate npm packages only when the four
+The kit stays one installable package with subpath exports. It splits into separate npm packages only when its parts
 must be versioned apart (for example, `nextcloud` needs a breaking change that `shell` consumers should not take).
 Until then one tag, one lock-file entry and one release note are less work for every consumer. The decision and its
 trade-offs: [docs/decisions/](docs/decisions/).
