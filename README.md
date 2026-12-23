@@ -3,6 +3,8 @@
 Shared TypeScript packages for browser extensions. Small, app-neutral, with their own tests; every input is an argument
 (a browser object, a storage area, a fetch function), nothing is read from a hidden global.
 
+**Status: beta.** Releases are `0.x` tags: a breaking change is a minor bump ([CHANGELOG.md](CHANGELOG.md)).
+
 | Package | Import | What it gives |
 | --- | --- | --- |
 | `shell` | `@evocaslab/extension-kit/shell` | One app page opened as pop-up, side panel, tab or window (`createShell`, `viewOf`), `useEscape`, `openModal` (a native modal `<dialog>` with a safe first focus), `useStored`/`syncStored` (a value kept in storage and shared between pages), `writeRelease` (self-update into the unpacked folder) |
@@ -29,19 +31,24 @@ import { createTranslator, genericEn, genericUk } from "@evocaslab/extension-kit
 
 The kit stays one installable package with subpath exports. It splits into separate npm packages only when the four
 must be versioned apart (for example, `nextcloud` needs a breaking change that `shell` consumers should not take).
-Until then one tag, one lock-file entry and one release note are less work for every consumer.
+Until then one tag, one lock-file entry and one release note are less work for every consumer. The decision and its
+trade-offs: [docs/decisions/](docs/decisions/).
 
 ## Install
 
-The kit is one package at the repository root; the four packages are its subpath exports. Pin a release tag (a branch or
-a bare commit is never used):
+The kit is one package at the repository root; the packages are its subpath exports. Pin a release tag (a branch or
+a bare commit is never used). `release` is not in `v0.3.0`; it comes with the next tag.
 
 ```bash
 pnpm add github:evocaslab/extension-kit#v0.3.0
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
-(`#semver:^0.1.0`) also works, but the exact tag is preferred. The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
+(`#semver:^0.1.0`) also works, but the exact tag is preferred.
+
+## Usage
+
+The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
 dependency, needed only for `useEscape` and `useStored`.
 
 ```ts
