@@ -22,6 +22,7 @@ while `0.x`).
 ### Fixed: reading a hostile server answer
 
 - `nextcloud`: reading the server's reason from a refused request takes linear time, also on a hostile body.
+- `release`: trimming the trailing slashes of `apiBase` takes linear time.
 
 ## [0.3.0] - 2026-12-18
 
