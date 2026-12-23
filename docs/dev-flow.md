@@ -11,4 +11,4 @@ they describe.
 | T2 | landing | `just q-check` on the branch merged with `origin/main`; `check.yml` on a pull request |
 | T3 | main | `check.yml` again; `pages.yml` publishes `docs/site/` |
 | T4 | nightly | none |
-| Release | a version tag | `just release <version>` tags locally; a pushed tag runs `release.yml` |
+| Release | a version tag | `just release <version>` tags locally; a pushed tag runs `release.yml`, which takes the notes from `CHANGELOG.md` |

@@ -14,6 +14,17 @@ Shared TypeScript packages for browser extensions. Small, app-neutral, with thei
 Each package lives in `packages/<name>/src` with its tests beside the code. The five do not import each other; a test
 (`packages/independence.test.ts`) fails when one package's sources import another.
 
+## In plain words
+
+Building a browser extension usually means writing the same setup code over and over—opening a page as a pop-up or
+side panel, switching between light and dark themes, keeping English and Ukrainian text in sync, or saving files to
+Nextcloud. `extension-kit` puts those shared TypeScript helpers and UI pieces in one tested place so each extension can
+reuse the same plumbing instead of copy-pasting boilerplate. You install the kit once, import only the parts your
+extension needs, and hand each helper the browser tools it should use (like storage or network fetch). It is meant for
+anyone building browser extensions who wants reliable, ready-made basics without tying their app to hidden global
+settings. For example, an extension that never talks to Nextcloud can use just the window, theme, and language pieces
+and leave the Nextcloud part out completely.
+
 ## Without Nextcloud
 
 Nextcloud is optional. An extension that does not talk to a Nextcloud server imports only the subpaths it uses; the

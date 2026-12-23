@@ -11,6 +11,14 @@ while `0.x`).
   and Ed25519 by Web Crypto), plans retention of `<package>-<semver>.zip` and `.zip.sig` pairs (`planRetention`) and reads
   GitHub Releases through an injected `fetch` (`latestRelease`, `downloadAsset`).
 
+### Changed: GitHub release notes
+
+- A GitHub release now carries the version's `CHANGELOG.md` section instead of generated notes.
+
+### Documentation: plain-words README
+
+- `README.md`: add an `In plain words` section explaining what the kit does in everyday terms.
+
 ### Fixed: reading a hostile server answer
 
 - `nextcloud`: reading the server's reason from a refused request takes linear time, also on a hostile body.
