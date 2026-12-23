@@ -108,6 +108,12 @@ just q-check
 land it, then push an annotated tag `vX.Y.Z` that equals it. See [SECURITY.md](SECURITY.md) for reporting a
 vulnerability.
 
+## How this is built
+
+Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
+direction. Changes pass the repository's automated checks before they land: types, lints, unit tests and a secret
+scan. Not every line is reviewed by a person. The working rules are in [AGENTS.md](AGENTS.md).
+
 ## Licence
 
 Code and examples: licensed under either of the Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE)) or the MIT
