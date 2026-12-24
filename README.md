@@ -1,5 +1,10 @@
 # extension-kit
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/generated/wordmark-dark.svg">
+  <img alt="extension-kit logo" src="brand/generated/wordmark.svg" height="56">
+</picture>
+
 Shared TypeScript packages for browser extensions. Small, app-neutral, with their own tests; every input is an argument
 (a browser object, a storage area, a fetch function), nothing is read from a hidden global.
 
