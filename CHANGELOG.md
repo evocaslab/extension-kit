@@ -5,6 +5,10 @@ while `0.x`).
 
 ## [Unreleased]
 
+### Added: logo
+
+- A logo (a letter mark in its own colour), favicon and icon files, built from `brand/brand.yaml`.
+
 ### Added: release package
 
 - `release`: `@evocaslab/extension-kit/release` verifies a signed release (`parseReleaseMeta`, `verifyRelease`: SHA-256
