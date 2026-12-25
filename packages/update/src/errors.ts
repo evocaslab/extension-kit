@@ -69,7 +69,9 @@ export function toUpdateError(error: unknown, trouble?: UpdateError): UpdateErro
     return error;
   }
   if (error instanceof StoreError && error.code !== "fetch_failed") {
-    return new UpdateError(error.code, { detail: error.message }, error);
+    // The store client gives no reason for this one: its limits are the signed size and a cap for the release's own files.
+    const detail = error.code === "too_large" ? "larger than the release allows" : error.message;
+    return new UpdateError(error.code, { detail }, error);
   }
   if (error instanceof NextcloudError) {
     if (error.text.key === "error.signIn") {

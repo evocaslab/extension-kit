@@ -5,6 +5,12 @@ while `0.x`).
 
 ## [Unreleased]
 
+### Changed: self-update
+
+- `update`: an install that stops while writing (`write_failed`) keeps the chosen folder, so that running it again goes
+  on there without asking. A folder that is gone or is not the extension's is still forgotten.
+- `update`: `too_large` of a download carries a `detail` that names the limit.
+
 ## [0.4.0] - 2026-12-26
 
 **Migration**: an app that imported `@evocaslab/extension-kit/release` uses `@evocaslab/extension-store-client` instead.
