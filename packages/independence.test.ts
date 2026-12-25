@@ -44,16 +44,34 @@ describe("package independence", () => {
     expect(crossImports("shell", file, 'import { a } from "./local"; import "vue";', packagesDir)).toEqual([]);
   });
 
+  const owners = readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  const importsOf = (owner: string) =>
+    sourcesOf(join(packagesDir, owner)).flatMap((file) =>
+      crossImports(owner, file, readFileSync(file, "utf8"), packagesDir).map((specifier) => ({ file, specifier })),
+    );
+
   it("keeps every package's own sources free of the other packages", () => {
-    const owners = readdirSync(packagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-    expect(owners.map((entry) => entry.name).sort()).toEqual(["i18n", "nextcloud", "release", "shell", "theme"]);
-    const leaks = owners.flatMap((owner) =>
-      sourcesOf(join(packagesDir, owner.name)).flatMap((file) =>
-        crossImports(owner.name, file, readFileSync(file, "utf8"), packagesDir).map(
-          (specifier) => `${relative(packagesDir, file)} imports ${specifier}`,
-        ),
+    expect(owners).toEqual(["i18n", "nextcloud", "shell", "theme", "update"]);
+    const leaks = owners
+      .filter((owner) => owner !== "update")
+      .flatMap((owner) => importsOf(owner).map(({ file, specifier }) => `${relative(packagesDir, file)} imports ${specifier}`));
+    expect(leaks).toEqual([]);
+  });
+
+  it("lets only update build on others: Nextcloud and the folder writer, which needs no Vue", () => {
+    const targets = importsOf("update").map(({ file, specifier }) => relative(packagesDir, resolve(file, "..", specifier)));
+    expect([...new Set(targets)].sort()).toEqual([join("nextcloud", "src", "index"), join("shell", "src", "release")]);
+  });
+
+  it("needs the store client for update alone", () => {
+    const users = owners.filter((owner) =>
+      sourcesOf(join(packagesDir, owner)).some((file) =>
+        specifiersOf(readFileSync(file, "utf8")).includes("@evocaslab/extension-store-client"),
       ),
     );
-    expect(leaks).toEqual([]);
+    expect(users).toEqual(["update"]);
   });
 });

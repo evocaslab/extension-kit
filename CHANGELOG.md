@@ -9,11 +9,16 @@ while `0.x`).
 
 - A logo (a letter mark in its own colour), favicon and icon files, built from `brand/brand.yaml`.
 
-### Added: release package
+### Added: self-update
 
-- `release`: `@evocaslab/extension-kit/release` verifies a signed release (`parseReleaseMeta`, `verifyRelease`: SHA-256
-  and Ed25519 by Web Crypto), plans retention of `<package>-<semver>.zip` and `.zip.sig` pairs (`planRetention`) and reads
-  GitHub Releases through an injected `fetch` (`latestRelease`, `downloadAsset`).
+- `update`: `@evocaslab/extension-kit/update` updates an unpacked extension from a signed release in a Nextcloud folder,
+  at a base address or in chosen files (`createUpdater`), and looks for one once a day (`createDailyCheck`). Failures
+  are an `UpdateError` with a stable code. It needs `@evocaslab/extension-store-client`, a new optional peer dependency.
+
+### Removed: release module
+
+- The unused `release` module is removed. The release check to use is the store client's
+  (`@evocaslab/extension-store-client`).
 
 ### Changed: GitHub release notes
 
@@ -26,7 +31,6 @@ while `0.x`).
 ### Fixed: reading a hostile server answer
 
 - `nextcloud`: reading the server's reason from a refused request takes linear time, also on a hostile body.
-- `release`: trimming the trailing slashes of `apiBase` takes linear time.
 
 ## [0.3.0] - 2026-12-18
 

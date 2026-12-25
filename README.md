@@ -33,10 +33,11 @@ Where the analogy breaks:
 | `theme` | `@evocaslab/extension-kit/theme`, `.../theme/tokens.css` | System, light and dark (`startTheme`), the colour tokens as CSS and as data, a contrast check of every text pair (WCAG AA) |
 | `i18n` | `@evocaslab/extension-kit/i18n` | English and Ukrainian: `createTranslator` with fallback to English, `pickLocale`, the kit's generic words, `expectLocaleParity` to check an app's own locale files |
 | `nextcloud` | `@evocaslab/extension-kit/nextcloud` | WebDAV and OCS through the signed-in session and request token: folder address, session, listing, read, create without overwrite, permission check, with worded errors in English and Ukrainian |
-| `release` | `@evocaslab/extension-kit/release` | Signed releases with Web Crypto only: `parseReleaseMeta` (`release.json`: `version`, `package`, `sha256`, `signature`), `verifyRelease` (SHA-256 and Ed25519 over the raw zip bytes), `planRetention` (which `<package>-<semver>.zip` and `.zip.sig` pairs to delete, keep 1 to 3), `latestRelease` and `downloadAsset` (GitHub Releases through an injected `fetch`, private repositories with a read-only token) |
+| `update` | `@evocaslab/extension-kit/update` | Self-update of an unpacked extension: `createUpdater` finds a signed release in a Nextcloud folder, at a base address or in chosen files, checks it, writes it over the extension's own folder and reloads; `createDailyCheck` looks once a day without asking anything. Needs the store client ([Self-update](#self-update)) |
 
-Each package lives in `packages/<name>/src` with its tests beside the code. The five do not import each other; a test
-(`packages/independence.test.ts`) fails when one package's sources import another.
+Each package lives in `packages/<name>/src` with its tests beside the code. They do not import each other, except
+`update`, which builds on `nextcloud` and the folder writer of `shell`; a test (`packages/independence.test.ts`) fails
+on any other import between packages.
 
 ## Without Nextcloud
 
@@ -59,7 +60,7 @@ trade-offs: [docs/decisions/](docs/decisions/).
 ## Install
 
 The kit is one package at the repository root; the packages are its subpath exports. Pin a release tag (a branch or
-a bare commit is never used). `release` is not in `v0.3.0`; it comes with the next tag.
+a bare commit is never used). `update` is not in `v0.3.0`; it comes with the next tag.
 
 ```bash
 pnpm add github:evocaslab/extension-kit#v0.3.0
@@ -83,6 +84,37 @@ import { parseFolderUrl, openSession, listFiles } from "@evocaslab/extension-kit
 ```css
 @import "@evocaslab/extension-kit/theme/tokens.css";
 ```
+
+### Self-update
+
+`update` needs one more package, the client of [extension-store](https://github.com/evocaslab/extension-store), which
+checks the signed release. It is an optional peer dependency: an app that does not import `update` never installs it.
+
+```bash
+pnpm add "github:evocaslab/extension-store#v0.1.0&path:/client"
+```
+
+```ts
+import { createUpdater, UpdateError } from "@evocaslab/extension-kit/update";
+
+const updater = createUpdater({
+  browser,
+  id: "my-app", // extension_id in release.json
+  publicKey: UPDATE_KEY,
+  channel: "stable",
+  pages: ["app.html", "background.js", "build.json"],
+  handle: { database: "my-app", store: "handles", key: "extension" }, // never change these: the chosen folder is kept there
+  reload: () => { browser.runtime.reload(); },
+});
+
+const update = await updater.find({ kind: "nextcloud", address });
+// Later, straight from a click: asks for the folder, writes the files, reloads.
+await update?.install();
+```
+
+Every failure is an `UpdateError` with a stable `code` and `params`; the app words it. An `Update` exists only after the
+signature, id, channel, version, size and hash were checked, whatever the source. Writing works in Chrome and Edge
+(`canPickFolder()`).
 
 ### Checking an app's locale files
 
