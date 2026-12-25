@@ -67,8 +67,12 @@ accept:
     test: leaves no file of the earlier build that the new one does not have
   - gwt: Given an update that stops half way, when it fails, then nothing is removed and the file is named.
     test: removes nothing when the update stops half way, and names the file
+  - gwt: Given a signed newer release, when it is installed, then the folder holds it and the extension reloads.
+    test: is found with what is new, only read, and then installed
+  - gwt: Given a remembered folder, when a day has passed, then it is looked at once and nothing is asked.
+    test: looks once a day and never asks
 proof:
-  cmd: pnpm vitest run packages/shell/src/release.test.ts
+  cmd: pnpm vitest run packages/shell/src/release.test.ts packages/update/src/update.test.ts
 ```
 
 ## US-4: follow the system theme, or force light or dark, with readable text

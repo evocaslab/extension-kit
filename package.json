@@ -12,7 +12,7 @@
     "./theme/tokens.css": "./packages/theme/src/tokens.css",
     "./i18n": "./packages/i18n/src/index.ts",
     "./nextcloud": "./packages/nextcloud/src/index.ts",
-    "./release": "./packages/release/src/index.ts"
+    "./update": "./packages/update/src/index.ts"
   },
   "files": [
     "packages"
@@ -23,15 +23,20 @@
     "test": "vitest run"
   },
   "peerDependencies": {
+    "@evocaslab/extension-store-client": "^0.1.0",
     "vue": "^3.5.0"
   },
   "peerDependenciesMeta": {
+    "@evocaslab/extension-store-client": {
+      "optional": true
+    },
     "vue": {
       "optional": true
     }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@evocaslab/extension-store-client": "github:evocaslab/extension-store#v0.1.0&path:/client",
     "@types/node": "^26.6.12",
     "eslint": "10.17.0",
     "globals": "17.15.0",

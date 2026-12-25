@@ -2,16 +2,17 @@
 
 `extension-kit` holds shared TypeScript packages for browser extensions: `shell` (one app page as popup, side panel,
 tab or window), `theme` (system, light and dark with contrast-checked tokens), `i18n` (English and Ukrainian with
-fallback and a locale check), `nextcloud` (WebDAV and OCS through the signed-in session) and `release` (verifying and
-listing signed releases). The README says how a consumer installs and pins it.
+fallback and a locale check), `nextcloud` (WebDAV and OCS through the signed-in session) and `update` (self-update of an
+unpacked extension from a signed release). The README says how a consumer installs and pins it.
 
 ## Rules
 
 - Keep it simple: the smallest change that solves the task, no refactoring outside its scope.
 - Apps stay out of the kit: no app names, no app strings, no storage keys of an app. Inputs are arguments (a browser
   object, a storage area, a fetch function, a clock); no hidden globals.
-- The packages do not import each other (a consumer installs the whole kit, but each stays usable alone); a test
-  may import across packages.
+- The packages do not import each other (a consumer installs the whole kit, but each stays usable alone), except
+  `update`, which builds on `nextcloud` and the folder writer of `shell`; a test may import across packages.
+- The signed release check is the store client's; do not write another one here.
 - Each package has its own tests next to the code (`packages/<name>/src/*.test.ts`). A new behaviour comes with one.
 - Never edit on `main`: work in a branch inside a worktree (`git worktree add -b <type>/<name> .worktrees/<name>
   origin/main`). Commits are Conventional Commits.
