@@ -156,16 +156,17 @@ export function createUpdater(options: UpdaterOptions): Updater {
     await allowWriting(folder);
     try {
       await proveOwn(folder);
-      await write(folder, files);
     } catch (error) {
-      // Moved, wrong or full: the next click asks for the folder again.
+      // Moved, gone or wrong: the next click asks for the folder again.
       await handles.remove().catch(() => undefined);
       throw error;
     }
     if (!kept) {
-      // Only a convenience: without it the next update asks for the folder again.
+      // Before writing: when that stops, the next click goes on in the same folder. Only a convenience: without it the
+      // folder is asked for again.
       await handles.put(folder).catch(() => undefined);
     }
+    await write(folder, files);
     await options.reload();
   };
 

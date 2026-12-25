@@ -68,7 +68,7 @@ export function watch(ask: typeof fetch, maxBytes: number): Watched {
             return;
           }
           // The length the server names is not trusted: this counts what really came.
-          controller.error(fail("too_large"));
+          controller.error(fail("too_large", { detail: `larger than ${String(maxBytes)} bytes` }));
           await reader.cancel().catch(() => undefined);
         },
         cancel: (reason) => reader.cancel(reason),

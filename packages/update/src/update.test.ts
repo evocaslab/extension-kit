@@ -399,7 +399,11 @@ describe("reading from a server", () => {
       });
       return Promise.resolve(new Response(body));
     };
-    await expect(updater({ fetch: endless, maxBytes: 10_000 }).find(source)).rejects.toMatchObject({ code: "too_large" });
+    await expect(updater({ fetch: endless, maxBytes: 10_000 }).find(source)).rejects.toMatchObject({
+      code: "too_large",
+      // A base address is read by the store client, which stops first, at the signed size.
+      params: { detail: source.kind === "base" ? "larger than the release allows" : "larger than 10000 bytes" },
+    });
     expect(sent).toBeLessThan(20_000);
   });
 
@@ -527,15 +531,31 @@ describe("installing", () => {
     await expect(update.install()).rejects.toMatchObject({ code: "write_failed", params: { path } });
     expect(installed.all()["manifest.json"]).toBe(build("0.1.0")["manifest.json"]);
     expect(reloads).toBe(0);
-    expect(kept.size).toBe(0);
+    expect(kept.get("db/handles/extension")).toBe(installed);
     installed.failOn = "";
     await update.install();
     expect(installed.all()).toEqual(build("0.2.0"));
   });
 
-  it("tells a folder that is gone from a wrong one", async () => {
+  it("does not ask again for a folder picked in a run that stopped while writing", async () => {
+    let picks = 0;
+    const picker = () => {
+      picks += 1;
+      return Promise.resolve(installed);
+    };
+    const update = await ready({ picker });
+    installed.failOn = "manifest.json";
+    await expect(update.install()).rejects.toMatchObject({ code: "write_failed" });
+    installed.failOn = "";
+    await update.install();
+    expect(picks).toBe(1);
+  });
+
+  it("tells a folder that is gone from a wrong one, and forgets it", async () => {
+    kept.set("db/handles/extension", installed);
     installed.failOn = "update-probe";
     await expect((await ready()).install()).rejects.toMatchObject({ code: "write_failed", params: { detail: "disk full" } });
+    expect(kept.size).toBe(0);
   });
 
   it("says that the picker was closed, or that there is none", async () => {
