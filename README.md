@@ -60,10 +60,10 @@ trade-offs: [docs/decisions/](docs/decisions/).
 ## Install
 
 The kit is one package at the repository root; the packages are its subpath exports. Pin a release tag (a branch or
-a bare commit is never used). `update` is not in `v0.3.0`; it comes with the next tag.
+a bare commit is never used). `update` is there from `v0.4.0` on.
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.3.0
+pnpm add github:evocaslab/extension-kit#v0.4.0
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
