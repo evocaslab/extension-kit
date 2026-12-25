@@ -5,6 +5,10 @@ while `0.x`).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+**Migration**: an app that imported `@evocaslab/extension-kit/release` uses `@evocaslab/extension-store-client` instead.
+
 ### Added: logo
 
 - A logo (a letter mark in its own colour), favicon and icon files, built from `brand/brand.yaml`.
