@@ -63,7 +63,7 @@ The kit is one package at the repository root; the packages are its subpath expo
 a bare commit is never used). `update` is there from `v0.4.0` on.
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.4.0
+pnpm add github:evocaslab/extension-kit#v0.5.0
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
@@ -84,6 +84,14 @@ import { parseFolderUrl, openSession, listFiles } from "@evocaslab/extension-kit
 ```css
 @import "@evocaslab/extension-kit/theme/tokens.css";
 ```
+
+### Redirects
+
+A request with a token, a caller's headers or a document is not sent on to another origin (http to https on the same
+host is one too). A read is repeated once when the same file is at another address of the same origin; a write never is.
+The `NextcloudError` names the address found (`error.redirected`, `error.redirectedSave`), or says that the browser
+does not show it (`error.redirectedUnknown`), so that the person can correct the saved address. There is no setting to
+allow another origin. An app's own requests with a token use `fetchPrivately(url, init)` in place of `fetch`.
 
 ### Self-update
 

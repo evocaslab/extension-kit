@@ -4,6 +4,7 @@
 
 import { NextcloudError } from "./errors";
 import type { Message, NextcloudKey } from "./errors";
+import { fetchPrivately, isRedirect, originOf } from "./send";
 
 export interface Folder {
   /** Server address including a sub-path, without a trailing slash. */
@@ -97,12 +98,38 @@ export function davUrl(folder: Folder, user: string, name = ""): string {
   return `${folder.base}/remote.php/dav/files/${parts.join("/")}${name === "" ? "/" : ""}`;
 }
 
+/** Every request with the token goes to the folder's own server only. */
 async function send(url: string, init: RequestInit, options: Options): Promise<Response> {
   try {
-    return await (options.fetch ?? fetch)(url, { ...init, credentials: "include", cache: "no-store" });
-  } catch {
-    throw new NextcloudError("error.unreachable");
+    return await fetchPrivately(url, { ...init, credentials: "include", cache: "no-store" }, options.fetch);
+  } catch (error) {
+    throw error instanceof NextcloudError ? error : new NextcloudError("error.unreachable");
   }
+}
+
+/**
+ * The Files page. It is asked with cookies alone, which the browser keeps to their own host, so redirects are followed:
+ * where a signed-in person ends is not where a stranger does. What another origin answers is not read.
+ */
+async function filesPage(folder: Folder, ask: typeof fetch): Promise<Response> {
+  const url = `${folder.base}/index.php/apps/files/`;
+  const init: RequestInit = { method: "GET", credentials: "include", cache: "no-store" };
+  const from = originOf(url);
+  let page: Response;
+  try {
+    page = await ask(url, init);
+  } catch {
+    // The browser fails alike without a connection and when it may not open the address of a redirect.
+    const first = await ask(url, { ...init, redirect: "manual" }).catch(() => undefined);
+    throw first && isRedirect(first)
+      ? new NextcloudError("error.redirectedUnknown", { from })
+      : new NextcloudError("error.unreachable");
+  }
+  if (page.url !== "" && originOf(page.url) !== from) {
+    await page.body?.cancel();
+    throw new NextcloudError("error.redirected", { from, to: originOf(page.url) });
+  }
+  return page;
 }
 
 function why(status: number, saving = false): Message {
@@ -156,7 +183,7 @@ async function refused(res: Response, session: Session, key: NextcloudKey, param
 
 /** Opens the session of the signed-in person from the Files page. */
 export async function openSession(folder: Folder, options: Options = {}): Promise<Session> {
-  const page = await send(`${folder.base}/index.php/apps/files/`, { method: "GET" }, options);
+  const page = await filesPage(folder, options.fetch ?? ((input, init) => fetch(input, init)));
   const session = page.ok ? parseSession(await page.text()) : undefined;
   if (!session) {
     throw new NextcloudError("error.signIn");

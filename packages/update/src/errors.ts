@@ -18,6 +18,8 @@ export type UpdateErrorCode =
   | "sign_in"
   /** The server has no such file: 404 (`address`, `status`). */
   | "missing"
+  /** The server sends the request on, which was not followed (`address`, and `to` when it is known); `cause` words it. */
+  | "redirected"
   /** The server refused access: 401 or 403 (`address`, `status`). */
   | "refused"
   /** Any other failed answer (`address`, `status`). */
@@ -41,6 +43,8 @@ export interface UpdateErrorParams {
   /** The address that was asked, as it was asked: mask it before showing when the address itself is a secret. */
   address?: string;
   status?: number;
+  /** Where the server sent the request on to. */
+  to?: string;
   path?: string;
   /** Technical text in English, for a details view. */
   detail?: string;
@@ -61,6 +65,7 @@ export function detailOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+const REDIRECT_KEYS: readonly NextcloudKey[] = ["error.redirected", "error.redirectedUnknown"];
 const ADDRESS_KEYS: readonly NextcloudKey[] = ["error.url", "error.https", "error.notFiles", "error.path"];
 
 /** Whatever was thrown as an `UpdateError`; `trouble` is what went wrong with a request on the way, if anything did. */
@@ -74,6 +79,14 @@ export function toUpdateError(error: unknown, trouble?: UpdateError): UpdateErro
     return new UpdateError(error.code, { detail }, error);
   }
   if (error instanceof NextcloudError) {
+    if (REDIRECT_KEYS.includes(error.text.key)) {
+      const { from, to } = error.text.params ?? {};
+      return new UpdateError(
+        "redirected",
+        { ...(typeof from === "string" ? { address: from } : {}), ...(typeof to === "string" ? { to } : {}) },
+        error,
+      );
+    }
     if (error.text.key === "error.signIn") {
       return new UpdateError("sign_in", trouble?.params, error);
     }

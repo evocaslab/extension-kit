@@ -1,18 +1,18 @@
 // Where the files of a release are read from. Every source ends as "give me the file of this name", so the checks that
 // follow are the same for all of them.
-import { openSession, parseFolderUrl, readFile } from "../../nextcloud/src/index";
+import { fetchPrivately, openSession, parseFolderUrl, readFile } from "../../nextcloud/src/index";
 import { UpdateError } from "./errors";
 import type { UpdateErrorCode, UpdateErrorParams } from "./errors";
 
 export type UpdateSource =
   /** A folder of the signed-in person, by the address the browser shows for it in Nextcloud Files. */
   | { kind: "nextcloud"; address: string }
-  /** Any folder on the web: a file is `<address>/<name>`, asked with these headers and without cookies. */
+  /** Any folder on the web: a file is `<address>/<name>`, asked with these headers and without cookies. A redirect to another origin is refused when there are headers. */
   | { kind: "base"; address: string; headers?: Readonly<Record<string, string>> };
 
 export type ReadFile = (name: string) => Promise<Response>;
 
-/** A `fetch` that stops an answer over the limit while it is read, and remembers the first request that went wrong. */
+/** A `fetch` that stops an answer over the limit while it is read, and remembers what went wrong with the last request. */
 export interface Watched {
   fetch: typeof fetch;
   trouble: UpdateError | undefined;
@@ -35,11 +35,15 @@ export function watch(ask: typeof fetch, maxBytes: number): Watched {
         watched.trouble ??= error;
         return error;
       };
+      watched.trouble = undefined;
       let answer: Response;
       try {
         answer = await ask(input, init);
       } catch (cause) {
         throw fail("unreachable", {}, cause);
+      }
+      if (answer.type === "opaqueredirect") {
+        return answer;
       }
       if (!answer.ok) {
         // Only noted: the Nextcloud client still reads the server's reason from the answer.
@@ -73,7 +77,9 @@ export function watch(ask: typeof fetch, maxBytes: number): Watched {
         },
         cancel: (reason) => reader.cancel(reason),
       });
-      return new Response(body, { status: answer.status, headers: answer.headers });
+      const limited = new Response(body, { status: answer.status, headers: answer.headers });
+      // Where the answer came from, which a made response does not know.
+      return Object.defineProperty(limited, "url", { value: answer.url });
     },
   };
   return watched;
@@ -106,8 +112,11 @@ export async function openSource(source: UpdateSource, watched: Watched): Promis
     return async (name) => new Response(new Uint8Array(await readFile(folder, session, name, options)));
   }
   const base = baseAddress(source.address);
-  const init: RequestInit = { headers: { ...source.headers }, credentials: "omit", cache: "no-store" };
-  return (name) => watched.fetch(`${base}/${encodeURIComponent(name)}`, init);
+  const headers = { ...source.headers };
+  const init: RequestInit = { headers, credentials: "omit", cache: "no-store" };
+  // Without headers there is nothing to keep from another server, and the release proves itself by its signature.
+  const ask = Object.keys(headers).length === 0 ? watched.fetch : (url: string, more: RequestInit) => fetchPrivately(url, more, watched.fetch);
+  return (name) => ask(`${base}/${encodeURIComponent(name)}`, init);
 }
 
 /** The three files a person chose: exactly one of each, and none over the limit. */
