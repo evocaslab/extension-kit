@@ -3,12 +3,7 @@
 All notable changes are listed here; versions follow [SemVer](https://semver.org/) (a breaking change is a minor bump
 while `0.x`).
 
-## [0.7.2] - 2026-12-26
-
-### Fixed: stored values
-
-- `shell`: `useStored`/`syncStored` no longer write one value again and again, or lose what was typed, when the storage
-  tells of a write late. A change taken over from another page is not written back.
+## [Unreleased]
 
 **Migration**: import `useEscape`, `useStored`, `syncStored` and their types `KeyTarget`, `Stored` and `StoredOptions`
 from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/shell`.
@@ -17,6 +12,13 @@ from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/s
 
 - `@evocaslab/extension-kit/shell` bundles in an extension that does not install `vue`. The parts that need Vue moved to
   `@evocaslab/extension-kit/shell/vue`.
+
+## [0.7.2] - 2026-12-26
+
+### Fixed: stored values
+
+- `shell`: `useStored`/`syncStored` no longer write one value again and again, or lose what was typed, when the storage
+  tells of a write late. A change taken over from another page is not written back.
 
 ## [0.7.1] - 2026-12-26
 
