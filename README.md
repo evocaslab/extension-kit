@@ -8,6 +8,17 @@
 Shared TypeScript packages for browser extensions. Small, app-neutral, with their own tests; every input is an argument
 (a browser object, a storage area, a fetch function), nothing is read from a hidden global.
 
+**New here?** [First steps](docs/first-steps.md) builds a small working extension with it.
+
+## Do not use it if
+
+- You are looking for a framework that builds the extension, writes the manifest and handles several browsers. The best
+  known is [WXT](https://wxt.dev/), which has its own storage and i18n helpers and is the better start for most
+  extensions. This kit is only a set of libraries, to be used with a bundler such as WXT or Vite.
+- You write plain JavaScript without a bundler: the packages ship as TypeScript source.
+- You need the kit's own words and error messages in a language other than English or Ukrainian.
+- You need a stable API: releases are `0.x`, so a minor version may break it.
+
 ## In plain words
 
 `extension-kit` is a set of tested helper packages for people building browser extensions, so that common jobs are not
@@ -72,8 +83,9 @@ pnpm resolves `github:` over HTTPS and records the commit in the lock file, so t
 
 ## Usage
 
-The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
-dependency, needed only for `useEscape` and `useStored`.
+The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile. `vue` is declared an optional
+peer dependency, but `shell` exports its two Vue helpers (`useEscape`, `useStored`) next to the rest, so a build that
+imports anything from `shell` needs `vue` installed.
 
 ```ts
 import { createShell, viewOf } from "@evocaslab/extension-kit/shell";
