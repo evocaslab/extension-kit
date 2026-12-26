@@ -17,6 +17,8 @@ export type NextcloudKey =
   | "error.save"
   | "error.exists"
   | "error.folder"
+  | "error.createFolder"
+  | "error.delete"
   | "error.withReason"
   | "why.401"
   | "why.403"

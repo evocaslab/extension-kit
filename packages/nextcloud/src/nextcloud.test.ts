@@ -4,7 +4,9 @@ import { expectLocaleParity, renderMessage } from "../../i18n/src/index";
 import type { Translate } from "../../i18n/src/index";
 import {
   createFile,
+  createFolder,
   davUrl,
+  deleteFile,
   forgetListing,
   listFiles,
   mayCreate,
@@ -16,6 +18,7 @@ import {
   parseFolderUrl,
   parseSession,
   readFile,
+  readFileIfExists,
   readListing,
   saveFolder,
   saveListing,
@@ -273,10 +276,86 @@ describe("listFiles", () => {
     expect(withExtension(entries, [".DOCX".toLowerCase()]).map((entry) => entry.name)).toEqual(["b9.docx", "b10.docx"]);
   });
 
+  it("reads the answer itself where there is no DOMParser", async () => {
+    const response = (href: string, props: string) =>
+      `<d:response><d:href>${href}</d:href><d:propstat><d:prop>${props}</d:prop></d:propstat></d:response>`;
+    const body =
+      '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">' +
+      response("/remote.php/dav/files/u/Shared/", "<d:resourcetype><d:collection/></d:resourcetype>") +
+      response(
+        "/remote.php/dav/files/u/Shared/a%20&amp;b.zip",
+        "<d:resourcetype/><d:getcontentlength>12</d:getcontentlength><d:getlastmodified>today</d:getlastmodified>",
+      ) +
+      response("/remote.php/dav/files/u/Shared/sub", "<d:resourcetype><d:collection /></d:resourcetype>") +
+      "</d:multistatus>";
+    expect(typeof DOMParser).toBe("undefined");
+    expect(await listFiles(folder, session, answer(207, body).options)).toEqual([
+      { name: "a &b.zip", size: 12, modified: "today" },
+    ]);
+  });
+
   it("names the folder it could not list", async () => {
     await expect(listFiles(folder, session, answer(401, "").options)).rejects.toMatchObject({
       text: { key: "error.list" },
     });
+  });
+});
+
+/** A status that allows no body, unlike `answer`. */
+function bare(status: number) {
+  const seen: { url: string; method: string | undefined }[] = [];
+  const fetchFn = ((url: string, init: RequestInit) => {
+    seen.push({ url, method: init.method });
+    return Promise.resolve(new Response(null, { status }));
+  }) as unknown as typeof fetch;
+  return { options: { fetch: fetchFn } satisfies Options, seen };
+}
+
+describe("readFileIfExists", () => {
+  it("is undefined for a file that is not there, and fails for any other refusal", async () => {
+    expect(await readFileIfExists(folder, session, "a.zip", answer(404, "").options)).toBeUndefined();
+    expect(await readFileIfExists(folder, session, "a.zip", answer(200, "ab").options)).toEqual(
+      new TextEncoder().encode("ab"),
+    );
+    await expect(readFileIfExists(folder, session, "a.zip", answer(403, "").options)).rejects.toMatchObject({
+      text: { key: "error.read" },
+    });
+  });
+});
+
+describe("createFolder", () => {
+  it("accepts a new and an existing folder", async () => {
+    const made = bare(201);
+    await createFolder(folder, session, made.options);
+    expect(made.seen).toEqual([{ url: "https://example.org/remote.php/dav/files/u/Shared/", method: "MKCOL" }]);
+    await expect(createFolder(folder, session, answer(405, "").options)).resolves.toBeUndefined();
+    await expect(createFolder(folder, session, answer(409, "").options)).rejects.toMatchObject({
+      text: { key: "error.createFolder" },
+    });
+  });
+});
+
+describe("deleteFile", () => {
+  it("accepts a deleted and a missing file", async () => {
+    const gone = bare(204);
+    await deleteFile(folder, session, "a b.zip", gone.options);
+    expect(gone.seen).toEqual([
+      { url: "https://example.org/remote.php/dav/files/u/Shared/a%20b.zip", method: "DELETE" },
+    ]);
+    await expect(deleteFile(folder, session, "a.zip", answer(404, "").options)).resolves.toBeUndefined();
+    await expect(deleteFile(folder, session, "a.zip", answer(423, "").options)).rejects.toMatchObject({
+      text: { key: "error.delete" },
+    });
+  });
+
+  it("never asks to delete the folder or its parent", async () => {
+    const none = bare(204);
+    for (const name of ["", ".", ".."]) {
+      await expect(deleteFile(folder, session, name, none.options)).rejects.toMatchObject({
+        text: { key: "error.path" },
+      });
+    }
+    expect(none.seen).toEqual([]);
   });
 });
 
