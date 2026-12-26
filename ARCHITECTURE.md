@@ -20,7 +20,7 @@ Reviewed against the code on 2026-12-25.
 - The signed release check is the store client's alone (`@evocaslab/extension-store-client`); the kit holds no other.
 - No hidden globals: every outside thing (browser object, storage, fetch, clock) is an argument.
 - No app names, app strings or storage keys inside the kit.
-- Two optional peer dependencies: `vue`, used by `useEscape` and `useStored`, and the store client, used by `update`.
+- Two optional peer dependencies: `vue`, used only by the entry `shell/vue`, and the store client, used by `update`.
 
 ## Flow of a release
 

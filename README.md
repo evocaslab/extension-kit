@@ -29,7 +29,7 @@ Where the analogy breaks:
 
 | Package | Import | What it gives |
 | --- | --- | --- |
-| `shell` | `@evocaslab/extension-kit/shell` | One app page opened as pop-up, side panel, tab or window (`createShell`, `viewOf`), `useEscape`, `openModal` (a native modal `<dialog>` with a safe first focus), `useStored`/`syncStored` (a value kept in storage and shared between pages), `writeRelease` (self-update into the unpacked folder) |
+| `shell` | `@evocaslab/extension-kit/shell` | One app page opened as pop-up, side panel, tab or window (`createShell`, `viewOf`), `openModal` (a native modal `<dialog>` with a safe first focus), `writeRelease` (self-update into the unpacked folder). For a Vue page, `.../shell/vue` has `useEscape` and `useStored`/`syncStored` (a value kept in storage and shared between pages) |
 | `theme` | `@evocaslab/extension-kit/theme`, `.../theme/tokens.css` | System, light and dark (`startTheme`), the colour tokens as CSS and as data, a contrast check of every text pair (WCAG AA) |
 | `i18n` | `@evocaslab/extension-kit/i18n` | English and Ukrainian: `createTranslator` with fallback to English, `pickLocale`, the kit's generic words, `expectLocaleParity` to check an app's own locale files |
 | `nextcloud` | `@evocaslab/extension-kit/nextcloud` | WebDAV and OCS through the signed-in session and request token: folder address, session, listing, read, create without overwrite, delete, create a folder, permission check, with worded errors in English and Ukrainian |
@@ -72,8 +72,9 @@ pnpm resolves `github:` over HTTPS and records the commit in the lock file, so t
 
 ## Usage
 
-The packages ship as TypeScript source, which a bundler (Vite, WXT, esbuild) and Vitest compile. An extension that
-imports `shell` also needs `pnpm add vue`, even when it does not use Vue: the bundler has to find it, then drops it.
+The packages ship as TypeScript source, which a bundler (Vite, WXT, esbuild) and Vitest compile. Only
+`shell/vue` needs `vue`. Up to `v0.7.1` there is no `shell/vue`: its parts are in `shell`, which then needs
+`pnpm add vue` even in an extension that does not use Vue.
 
 The app page, with a theme and two languages:
 

@@ -1,4 +1,4 @@
-import type { Focusable } from "./useEscape";
+import type { Focusable } from "./focusable";
 
 /** What is used of a `<dialog>` element. */
 export interface ModalElement {

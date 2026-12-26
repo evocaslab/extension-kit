@@ -1,8 +1,10 @@
 import { nextTick, ref } from "vue";
 import { describe, expect, it } from "vitest";
 
-import { contextFromButton, createShell, readView, syncStored, tabContext, useEscape, viewOf } from "./index";
-import type { KeyTarget, ShellBrowser, View } from "./index";
+import { contextFromButton, createShell, readView, tabContext, viewOf } from "./index";
+import type { ShellBrowser, View } from "./index";
+import { syncStored, useEscape } from "./vue";
+import type { KeyTarget } from "./vue";
 
 describe("views", () => {
   it("reads the view from the address, a tab when it says nothing", () => {
