@@ -40,7 +40,7 @@ Where the analogy breaks:
 
 | Package | Import | What it gives |
 | --- | --- | --- |
-| `shell` | `@evocaslab/extension-kit/shell` | One app page opened as pop-up, side panel, tab or window (`createShell`, `viewOf`), `useEscape`, `openModal` (a native modal `<dialog>` with a safe first focus), `useStored`/`syncStored` (a value kept in storage and shared between pages), `writeRelease` (self-update into the unpacked folder) |
+| `shell` | `@evocaslab/extension-kit/shell` | One app page opened as pop-up, side panel, tab or window (`createShell`, `viewOf`), `openModal` (a native modal `<dialog>` with a safe first focus), `writeRelease` (self-update into the unpacked folder). For a Vue page, `.../shell/vue` has `useEscape` and `useStored`/`syncStored` (a value kept in storage and shared between pages) |
 | `theme` | `@evocaslab/extension-kit/theme`, `.../theme/tokens.css` | System, light and dark (`startTheme`), the colour tokens as CSS and as data, a contrast check of every text pair (WCAG AA) |
 | `i18n` | `@evocaslab/extension-kit/i18n` | English and Ukrainian: `createTranslator` with fallback to English, `pickLocale`, the kit's generic words, `expectLocaleParity` to check an app's own locale files |
 | `nextcloud` | `@evocaslab/extension-kit/nextcloud` | WebDAV and OCS through the signed-in session and request token: folder address, session, listing, read, create without overwrite, delete, create a folder, permission check, with worded errors in English and Ukrainian |
@@ -83,16 +83,53 @@ pnpm resolves `github:` over HTTPS and records the commit in the lock file, so t
 
 ## Usage
 
-The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile. `vue` is declared an optional
-peer dependency, but `shell` exports its two Vue helpers (`useEscape`, `useStored`) next to the rest, so a build that
-imports anything from `shell` needs `vue` installed.
+The packages ship as TypeScript source, which a bundler (Vite, WXT, esbuild) and Vitest compile. Only
+`shell/vue` needs `vue`. Up to `v0.7.2` there is no `shell/vue`: its parts are in `shell`, which then needs
+`pnpm add vue` even in an extension that does not use Vue.
+
+The app page, with a theme and two languages:
 
 ```ts
-import { createShell, viewOf } from "@evocaslab/extension-kit/shell";
+import { createTranslator, genericEn, genericUk, pickLocale } from "@evocaslab/extension-kit/i18n";
 import { startTheme } from "@evocaslab/extension-kit/theme";
-import { createTranslator, expectLocaleParity, genericEn, genericUk } from "@evocaslab/extension-kit/i18n";
-import { parseFolderUrl, openSession, listFiles } from "@evocaslab/extension-kit/nextcloud";
+
+const theme = startTheme({
+  root: document.documentElement,
+  media: matchMedia("(prefers-color-scheme: dark)"),
+  storage: localStorage,
+  key: "my-app.theme",
+  events: globalThis,
+});
+
+const locale = pickLocale(["en", "uk"], navigator.languages);
+const t = createTranslator({
+  defaults: { ...genericEn, hello: "Hello, {name}" },
+  locales: { uk: { ...genericUk, hello: "Вітаю, {name}" } },
+  locale: () => locale,
+});
+
+document.body.textContent = t("hello", { name: "Olena" });
+theme.setMode("dark"); // kept in localStorage; "system" follows the browser again
 ```
+
+The background script, which makes the toolbar button open that page in the side panel:
+
+```ts
+import { createShell } from "@evocaslab/extension-kit/shell";
+
+const shell = createShell({
+  browser: chrome,
+  page: "app.html",
+  name: "my-app",
+  chosenView: () => Promise.resolve("panel"), // or read the person's choice from your storage
+});
+
+chrome.runtime.onInstalled.addListener(() => { void shell.applyView("panel"); });
+chrome.action.onClicked.addListener(() => { shell.openFromButton(""); });
+```
+
+Its manifest needs `action`, `side_panel.default_path` set to `app.html`, and the permissions `sidePanel` and `storage`.
+The colour tokens are a stylesheet:
 
 ```css
 @import "@evocaslab/extension-kit/theme/tokens.css";

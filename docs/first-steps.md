@@ -15,8 +15,8 @@ pnpm add -D vite
 mkdir public
 ```
 
-`vue` is listed although this example does not use it: the `shell` entry point also exports two Vue helpers, so a build
-that imports anything from `shell` needs `vue` installed.
+`vue` is listed although this example does not use it: in `v0.7.2` the `shell` entry point also exports two Vue helpers,
+so a build that imports anything from `shell` needs `vue` installed.
 
 ## The files
 
