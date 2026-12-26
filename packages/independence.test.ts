@@ -54,7 +54,7 @@ describe("package independence", () => {
     );
 
   it("keeps every package's own sources free of the other packages", () => {
-    expect(owners).toEqual(["i18n", "nextcloud", "shell", "theme", "update"]);
+    expect(owners).toEqual(["i18n", "install", "nextcloud", "shell", "theme", "update"]);
     const leaks = owners
       .filter((owner) => owner !== "update")
       .flatMap((owner) => importsOf(owner).map(({ file, specifier }) => `${relative(packagesDir, file)} imports ${specifier}`));

@@ -5,6 +5,13 @@ while `0.x`).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
+### Added: install script
+
+- `install/replace-folder.sh`: the folder-replacing part of an app's install script (new, empty or marked folder only;
+  a former marker; `--check` before a long build).
+
 ## [0.6.0] - 2026-12-26
 
 **Migration**: `NextcloudKey` has two new keys (`error.createFolder`, `error.delete`, worded in `nextcloudEn` and
