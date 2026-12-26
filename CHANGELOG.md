@@ -3,6 +3,16 @@
 All notable changes are listed here; versions follow [SemVer](https://semver.org/) (a breaking change is a minor bump
 while `0.x`).
 
+## [Unreleased]
+
+**Migration**: import `useEscape`, `useStored`, `syncStored` and their types `KeyTarget`, `Stored` and `StoredOptions`
+from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/shell`.
+
+### Fixed: `shell` without Vue
+
+- `@evocaslab/extension-kit/shell` bundles in an extension that does not install `vue`. The parts that need Vue moved to
+  `@evocaslab/extension-kit/shell/vue`.
+
 ## [0.7.2] - 2026-12-26
 
 ### Fixed: stored values
