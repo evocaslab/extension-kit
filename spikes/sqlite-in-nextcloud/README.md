@@ -37,8 +37,10 @@ No-go for several people editing one data set live, or for data that must never 
   as waiting. The device that wrote it counts those changes as not uploaded and writes them again under a new name
   (`...-2.jsonl`), after which the readers go on. Nothing is compared by ETag, so a proxy that changes ETags does no
   harm. A torn snapshot is deleted and written again; its name fixes what the content has to be.
-- **One place.** The first sync ties the database to the server, account and folder. With any other it stops with an
-  error before it reads or writes there. An app should show the account before that first sync.
+- **One place.** The first sync or snapshot upload ties the database to the server, account and folder. With any other,
+  both stop with an error before they read or write a file there. `readSnapshot` does not check this: it downloads the
+  snapshot of whoever is signed in, and returns only its name and size. An app should show the account before the first
+  sync.
 - **Snapshots** are ordinary SQLite files (`items`, `conflicts`, `ops`). A new one is read back before older ones are
   deleted, and one older whole snapshot is kept. No device reads its data from a snapshot yet.
 
@@ -86,6 +88,11 @@ Gzip would shrink change files and snapshots to about a fifth. It is not built.
 
 - **Do not share the folder.** The checksum finds damage, not forgery: whoever can write there can add changes in the
   name of any device.
+- **The tie to one place cannot be undone.** It is stored before the folder is prepared, so a mistyped folder on the first
+  sync keeps the database tied to it until the database is wiped. Another host name of the same server also stops the
+  sync.
+- **A database from before the tie existed** is tied to whoever is signed in at its next sync, without a check, even if
+  it was synced with another account before.
 - **Two copies of one profile that sync at the same moment are not detected.** Both list the folder before either
   writes, the files overlap, and devices can end up different without an error.
 - A change file that is damaged after its upload (a server restored from a backup, say) is not repaired. New devices stop
