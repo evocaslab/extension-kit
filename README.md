@@ -72,15 +72,52 @@ pnpm resolves `github:` over HTTPS and records the commit in the lock file, so t
 
 ## Usage
 
-The packages ship as TypeScript source, which a bundler (Vite, WXT) and Vitest compile; `vue` is an optional peer
-dependency, needed only for `useEscape` and `useStored`.
+The packages ship as TypeScript source, which a bundler (Vite, WXT, esbuild) and Vitest compile. An extension that
+imports `shell` also needs `pnpm add vue`, even when it does not use Vue: the bundler has to find it, then drops it.
+
+The app page, with a theme and two languages:
 
 ```ts
-import { createShell, viewOf } from "@evocaslab/extension-kit/shell";
+import { createTranslator, genericEn, genericUk, pickLocale } from "@evocaslab/extension-kit/i18n";
 import { startTheme } from "@evocaslab/extension-kit/theme";
-import { createTranslator, expectLocaleParity, genericEn, genericUk } from "@evocaslab/extension-kit/i18n";
-import { parseFolderUrl, openSession, listFiles } from "@evocaslab/extension-kit/nextcloud";
+
+const theme = startTheme({
+  root: document.documentElement,
+  media: matchMedia("(prefers-color-scheme: dark)"),
+  storage: localStorage,
+  key: "my-app.theme",
+  events: globalThis,
+});
+
+const locale = pickLocale(["en", "uk"], navigator.languages);
+const t = createTranslator({
+  defaults: { ...genericEn, hello: "Hello, {name}" },
+  locales: { uk: { ...genericUk, hello: "Вітаю, {name}" } },
+  locale: () => locale,
+});
+
+document.body.textContent = t("hello", { name: "Olena" });
+theme.setMode("dark"); // kept in localStorage; "system" follows the browser again
 ```
+
+The background script, which makes the toolbar button open that page in the side panel:
+
+```ts
+import { createShell } from "@evocaslab/extension-kit/shell";
+
+const shell = createShell({
+  browser: chrome,
+  page: "app.html",
+  name: "my-app",
+  chosenView: () => Promise.resolve("panel"), // or read the person's choice from your storage
+});
+
+chrome.runtime.onInstalled.addListener(() => { void shell.applyView("panel"); });
+chrome.action.onClicked.addListener(() => { shell.openFromButton(""); });
+```
+
+Its manifest needs `action`, `side_panel.default_path` set to `app.html`, and the permissions `sidePanel` and `storage`.
+The colour tokens are a stylesheet:
 
 ```css
 @import "@evocaslab/extension-kit/theme/tokens.css";

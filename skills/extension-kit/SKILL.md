@@ -20,8 +20,8 @@ takes its inputs as arguments (a browser object, a storage area, a fetch functio
 ## Steps
 
 1. Install a release tag, never a branch: `pnpm add github:evocaslab/extension-kit#vX.Y.Z` (latest tag on the
-   releases page). `vue` is an optional peer dependency, needed only for `useEscape` and `useStored`;
-   `@evocaslab/extension-store-client` is another, needed only for `update`.
+   releases page). An extension that imports `shell` also needs `vue` installed, even when it does not use Vue;
+   `@evocaslab/extension-store-client` is needed only for `update`.
 2. Import from the subpath: `@evocaslab/extension-kit/shell`, `/theme`, `/i18n`, `/nextcloud`, `/update`; the colour tokens
    are `@evocaslab/extension-kit/theme/tokens.css`.
 3. Pass the browser object, storage area or fetch function in; do not reach for a global.
