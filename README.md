@@ -34,6 +34,7 @@ Where the analogy breaks:
 | `i18n` | `@evocaslab/extension-kit/i18n` | English and Ukrainian: `createTranslator` with fallback to English, `pickLocale`, the kit's generic words, `expectLocaleParity` to check an app's own locale files |
 | `nextcloud` | `@evocaslab/extension-kit/nextcloud` | WebDAV and OCS through the signed-in session and request token: folder address, session, listing, read, create without overwrite, delete, create a folder, permission check, with worded errors in English and Ukrainian |
 | `update` | `@evocaslab/extension-kit/update` | Self-update of an unpacked extension: `createUpdater` finds a signed release in a Nextcloud folder, at a base address or in chosen files, checks it, writes it over the extension's own folder and reloads; `createDailyCheck` looks once a day without asking anything. Needs the store client ([Self-update](#self-update)) |
+| `install` | `bash node_modules/@evocaslab/extension-kit/packages/install/replace-folder.sh` | A shell script for an app's install script: puts the built extension into the one folder the browser loads it from. It replaces only a new, empty or marked folder, and leaves the installed copy alone when the build is missing (`--help`) |
 
 Each package lives in `packages/<name>/src` with its tests beside the code. They do not import each other, except
 `update`, which builds on `nextcloud` and the folder writer of `shell`; a test (`packages/independence.test.ts`) fails
@@ -63,7 +64,7 @@ The kit is one package at the repository root; the packages are its subpath expo
 a bare commit is never used). `update` is there from `v0.4.0` on.
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.6.0
+pnpm add github:evocaslab/extension-kit#v0.7.0
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range

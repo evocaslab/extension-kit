@@ -3,7 +3,8 @@
 `extension-kit` holds shared TypeScript packages for browser extensions: `shell` (one app page as popup, side panel,
 tab or window), `theme` (system, light and dark with contrast-checked tokens), `i18n` (English and Ukrainian with
 fallback and a locale check), `nextcloud` (WebDAV and OCS through the signed-in session) and `update` (self-update of an
-unpacked extension from a signed release). The README says how a consumer installs and pins it.
+unpacked extension from a signed release); `install` is the shell script an app's install script calls to replace the
+loaded folder. The README says how a consumer installs and pins it.
 
 ## Rules
 
