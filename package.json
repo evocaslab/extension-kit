@@ -1,6 +1,6 @@
 {
   "name": "@evocaslab/extension-kit",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "type": "module",
   "description": "Shared TypeScript packages for browser extensions: app shell, theme, i18n and Nextcloud access",
@@ -23,7 +23,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@evocaslab/extension-store-client": "^0.1.0",
+    "@evocaslab/extension-store-client": "^0.1.0 || ^0.2.0",
     "vue": "^3.5.0"
   },
   "peerDependenciesMeta": {
@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@evocaslab/extension-store-client": "github:evocaslab/extension-store#v0.1.0&path:/client",
+    "@evocaslab/extension-store-client": "github:evocaslab/extension-store#v0.2.0&path:/client",
     "@types/node": "^26.6.12",
     "eslint": "10.17.0",
     "globals": "17.15.0",
