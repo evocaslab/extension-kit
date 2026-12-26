@@ -64,7 +64,7 @@ The kit is one package at the repository root; the packages are its subpath expo
 a bare commit is never used). `update` is there from `v0.4.0` on.
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.7.1
+pnpm add github:evocaslab/extension-kit#v0.7.2
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range

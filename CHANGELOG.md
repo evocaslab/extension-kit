@@ -3,7 +3,12 @@
 All notable changes are listed here; versions follow [SemVer](https://semver.org/) (a breaking change is a minor bump
 while `0.x`).
 
-## [Unreleased]
+## [0.7.2] - 2026-12-26
+
+### Fixed: stored values
+
+- `shell`: `useStored`/`syncStored` no longer write one value again and again, or lose what was typed, when the storage
+  tells of a write late. A change taken over from another page is not written back.
 
 ## [0.7.1] - 2026-12-26
 

@@ -187,4 +187,61 @@ describe("syncStored", () => {
     stored.stop();
     expect(listening()).toBe(false);
   });
+
+  /** A storage that tells of each write only when `echo` is called, in the order of the writes. */
+  async function delayed() {
+    const { stored, saved, push } = setup();
+    await stored.start();
+    await nextTick();
+    let heard = 0;
+    const echo = async (most = 50) => {
+      for (let n = 0; n < most && heard < saved.length; n += 1) {
+        push(saved[heard++]);
+        await nextTick();
+      }
+    };
+    const set = async (a: number) => {
+      stored.value.value = { a, b: 2 };
+      await nextTick();
+    };
+    return { stored, saved, push, echo, set };
+  }
+
+  it("writes each change once and keeps the last one, however late the echoes come", async () => {
+    const { stored, saved, echo, set } = await delayed();
+    // Back and forth between two values before the storage has told of the first write.
+    for (const a of [3, 4, 3, 4]) {
+      await set(a);
+    }
+    await echo();
+    expect(saved.map((doc) => doc.a)).toEqual([1, 3, 4, 3, 4]);
+    expect(stored.value.value).toEqual({ a: 4, b: 2 });
+  });
+
+  it("does not write back another page's change", async () => {
+    const { saved, push } = await delayed();
+    push({ a: 9, b: 9 });
+    await nextTick();
+    expect(saved).toHaveLength(1);
+  });
+
+  it("ends with the stored value when another page wrote just before this one", async () => {
+    const { stored, saved, push, echo, set } = await delayed();
+    await echo();
+    await set(5);
+    push({ a: 9, b: 9 });
+    await nextTick();
+    await echo();
+    expect(stored.value.value).toEqual({ a: 5, b: 2 });
+    expect(saved).toHaveLength(2);
+  });
+
+  it("takes another page's change after a write the storage never told of", async () => {
+    const { stored, push, set } = await delayed();
+    // Chrome says nothing of a write that changes nothing, such as the one after the load.
+    await set(5);
+    push({ a: 5, b: 2 });
+    push({ a: 1, b: 2 });
+    expect(stored.value.value).toEqual({ a: 1, b: 2 });
+  });
 });
