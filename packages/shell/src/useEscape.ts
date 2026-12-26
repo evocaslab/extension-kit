@@ -1,11 +1,6 @@
 import { watch } from "vue";
 import type { Ref } from "vue";
 
-/** What is used of a button held by reference. */
-export interface Focusable {
-  focus: () => void;
-}
-
 /** What is used of the panel element. */
 export interface KeyTarget {
   addEventListener: (type: "keydown", listener: (event: KeyboardEvent) => void) => void;
