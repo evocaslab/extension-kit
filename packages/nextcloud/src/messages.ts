@@ -10,6 +10,12 @@ export const nextcloudEn: Readonly<Record<NextcloudKey, string>> = {
   "error.saveServer": "The folder to save to must be on the same server as the source folder.",
   "error.unreachable":
     "The server could not be reached. Check the connection, and that you are still signed in to Nextcloud.",
+  "error.redirected":
+    "The server {from} sends this request on to {to}, so it was stopped. If the server has moved, open the folder at its new address and use that address. Otherwise sign in to it in this browser and try again.",
+  "error.redirectedSave":
+    "Nothing was saved: the server {from} sends the file on to {to}. Open the folder at its real address, use that address and save again.",
+  "error.redirectedUnknown":
+    "The server {from} sends this request on to an address that the extension cannot see, so it was stopped. Open the folder in this browser, sign in if asked, and use the address the browser shows then.",
   "error.signIn": "Not signed in. Sign in to Nextcloud in this browser, then try again.",
   "error.list": "Could not list the folder: {why}.",
   "error.read": "Could not read {name}: {why}.",
@@ -38,6 +44,12 @@ export const nextcloudUk: Readonly<Record<NextcloudKey, string>> = {
   "error.saveServer": "Тека для збереження має бути на тому самому сервері, що й вихідна тека.",
   "error.unreachable":
     "Не вдалося зв'язатися із сервером. Перевірте з'єднання й чи ви досі увійшли в Nextcloud.",
+  "error.redirected":
+    "Сервер {from} переспрямовує цей запит на {to}, тому його зупинено. Якщо сервер переїхав, відкрийте теку за новою адресою й скористайтеся нею. Інакше увійдіть на сервер у цьому браузері та повторіть спробу.",
+  "error.redirectedSave":
+    "Нічого не збережено: сервер {from} переспрямовує файл на {to}. Відкрийте теку за її справжньою адресою, скористайтеся цією адресою та збережіть ще раз.",
+  "error.redirectedUnknown":
+    "Сервер {from} переспрямовує цей запит на адресу, якої розширення не бачить, тому його зупинено. Відкрийте теку в цьому браузері, увійдіть, якщо потрібно, і скористайтеся адресою, яку тоді покаже браузер.",
   "error.signIn": "Вхід не виконано. Увійдіть у Nextcloud у цьому браузері та повторіть спробу.",
   "error.list": "Не вдалося переглянути теку: {why}.",
   "error.read": "Не вдалося прочитати {name}: {why}.",

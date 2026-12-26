@@ -5,6 +5,15 @@ while `0.x`).
 
 ## [Unreleased]
 
+**Migration**: `UpdateErrorCode` has a new code, `redirected`, and `NextcloudKey` three new keys (`error.redirected`,
+`error.redirectedSave`, `error.redirectedUnknown`, worded in `nextcloudEn` and `nextcloudUk`).
+
+### Security
+
+- `nextcloud`, `update`: requests with credentials or content stay on the server they were made for. All apps should
+  update.
+- `nextcloud`: `fetchPrivately`, the same for an app's own requests.
+
 ### Changed: self-update
 
 - `update`: an install that stops while writing (`write_failed`) keeps the chosen folder, so that running it again goes

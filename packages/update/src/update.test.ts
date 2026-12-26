@@ -407,6 +407,40 @@ describe("reading from a server", () => {
     expect(sent).toBeLessThan(20_000);
   });
 
+  it.each([
+    { source: CLOUD, from: "https://cloud.example.org" },
+    { source: SHARE, from: "https://files.example.org" },
+  ])("does not go with its headers where a release was moved to ($source.kind)", async ({ source, from }) => {
+    const to = "https://other.example.net";
+    const secret: string[] = [];
+    const moving: typeof fetch = (input, init) => {
+      const url = input as string;
+      if (!url.endsWith("release.json")) {
+        return server(input, init);
+      }
+      if (init?.headers) {
+        secret.push(url);
+      }
+      return Promise.resolve(
+        init?.redirect === "manual"
+          ? Object.defineProperty(new Response(null), "type", { value: "opaqueredirect" })
+          : Object.defineProperty(new Response("{}"), "url", { value: `${to}/release.json` }),
+      );
+    };
+    await expect(updater({ fetch: moving }).find(source)).rejects.toMatchObject({
+      code: "redirected",
+      params: { address: from, to },
+      cause: { text: { key: "error.redirected", params: { from, to } } },
+    });
+    expect(secret).toHaveLength(1);
+    expect(secret[0]?.startsWith(from)).toBe(true);
+  });
+
+  it("lets the browser follow a redirect when there are no headers to keep", async () => {
+    await expect(updater().find({ kind: "base", address: "https://files.example.org/public" })).resolves.toBeDefined();
+    expect(asked.every(({ init }) => init?.redirect === undefined && init?.credentials === "omit")).toBe(true);
+  });
+
   it("tells a connection that breaks while a file is read", async () => {
     const breaking: typeof fetch = (input, init) => {
       if (!(input as string).endsWith(".zip")) {

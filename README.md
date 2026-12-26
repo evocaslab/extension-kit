@@ -85,6 +85,14 @@ import { parseFolderUrl, openSession, listFiles } from "@evocaslab/extension-kit
 @import "@evocaslab/extension-kit/theme/tokens.css";
 ```
 
+### Redirects
+
+A request with a token, a caller's headers or a document is not sent on to another origin (http to https on the same
+host is one too). A read is repeated once when the same file is at another address of the same origin; a write never is.
+The `NextcloudError` names the address found (`error.redirected`, `error.redirectedSave`), or says that the browser
+does not show it (`error.redirectedUnknown`), so that the person can correct the saved address. There is no setting to
+allow another origin. An app's own requests with a token use `fetchPrivately(url, init)` in place of `fetch`.
+
 ### Self-update
 
 `update` needs one more package, the client of [extension-store](https://github.com/evocaslab/extension-store), which
