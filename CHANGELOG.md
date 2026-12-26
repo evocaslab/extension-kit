@@ -5,6 +5,8 @@ while `0.x`).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
 **Migration**: `UpdateErrorCode` has a new code, `redirected`, and `NextcloudKey` three new keys (`error.redirected`,
 `error.redirectedSave`, `error.redirectedUnknown`, worded in `nextcloudEn` and `nextcloudUk`).
 
