@@ -51,6 +51,14 @@ export function foldRow(ops) {
   return { row, lost };
 }
 
+/** The database was synced with another server, account or folder before: going on would mix two people's data. */
+export class OtherPlaceError extends Error {
+  constructor(known, place) {
+    super(`this database belongs to ${known}, not to ${place}`);
+    this.name = "OtherPlaceError";
+  }
+}
+
 export class Store {
   /** `sqlite3` is the initialised module, `db` an open `oo1.DB`. */
   constructor(sqlite3, db, clock = Date.now) {
@@ -60,6 +68,13 @@ export class Store {
     db.exec(`${TABLES("main")} CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value) WITHOUT ROWID;`);
     db.exec({ sql: "INSERT OR IGNORE INTO meta VALUES ('device', ?), ('pushed', 0)", bind: [crypto.randomUUID()] });
     this.device = db.selectValue("SELECT value FROM meta WHERE key = 'device'");
+  }
+
+  /** Ties the database to the first place it is synced with, for good. */
+  bind(place) {
+    this.db.exec({ sql: "INSERT OR IGNORE INTO meta VALUES ('place', ?)", bind: [place] });
+    const known = this.db.selectValue("SELECT value FROM meta WHERE key = 'place'");
+    if (known !== place) throw new OtherPlaceError(known, place);
   }
 
   get pushed() {
@@ -151,6 +166,11 @@ export class Store {
 
   /** The person looked at the conflict and chose: the value replaces every edit known of the field. */
   settle(id, field, value) {
+    if (field === DELETED && value === 1) {
+      // A delete counts only when it knows every field's edits, not just the other deletes.
+      this.remove(id);
+      return;
+    }
     this.#record([{ row: id, field, value, bases: this.#heads(id, field).map(idOf) }]);
   }
 

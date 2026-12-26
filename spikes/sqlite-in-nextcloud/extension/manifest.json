@@ -3,7 +3,7 @@
   "name": "Spike: SQLite in Nextcloud",
   "version": "0.0.1",
   "minimum_chrome_version": "116",
-  "permissions": ["offscreen", "storage", "unlimitedStorage"],
+  "permissions": ["offscreen", "unlimitedStorage"],
   "host_permissions": ["http://127.0.0.1/*"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": { "default_popup": "app.html" },

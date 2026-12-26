@@ -2,9 +2,10 @@
 // never write the same file, and every file says how to tell whether it is whole.
 //
 //   changes-<device>-<first>-<last>.jsonl    a header line with the SHA-256 of the rest, then one operation per line
+//   changes-<device>-<first>-<last>-<try>.jsonl    the same again, when an upload before left a torn file
 //   snapshot-<operations>-<device>-<sha256>.sqlite
 
-const SEGMENT = /^changes-([0-9a-f-]{36})-(\d+)-(\d+)\.jsonl$/;
+const SEGMENT = /^changes-([0-9a-f-]{36})-(\d+)-(\d+)(?:-\d+)?\.jsonl$/;
 const SNAPSHOT = /^snapshot-(\d+)-([0-9a-f-]{36})-([0-9a-f]{64})\.sqlite$/;
 const pad = (n) => String(n).padStart(10, "0");
 
@@ -34,7 +35,7 @@ export async function encodeSegment(ops) {
   return all;
 }
 
-/** The operations of a change file; `undefined` when the file is not whole. */
+/** The operations of a change file; `undefined` when it is not whole or of a format this version does not know. */
 export async function decodeSegment(bytes, { device, first, last }) {
   const end = bytes.indexOf(10);
   let header;
@@ -44,7 +45,7 @@ export async function decodeSegment(bytes, { device, first, last }) {
     return undefined;
   }
   if (header.format !== 1) {
-    throw new Error(`change file of an unknown format: ${header.format}`);
+    return undefined;
   }
   const body = bytes.subarray(end + 1);
   if ((await sha256(body)) !== header.sha256) {
@@ -67,30 +68,34 @@ function segmentsIn(files) {
       const [, device, first, last] = SEGMENT.exec(name) ?? [];
       return device ? [{ name, device, first: Number(first), last: Number(last) }] : [];
     })
-    .sort((a, b) => a.first - b.first);
+    .sort((a, b) => a.first - b.first || a.last - b.last);
 }
 
-/** Compares this device's files in the folder with what it believes is uploaded: a lost answer, a torn or missing file. */
+/**
+ * Compares this device's files in the folder with what it believes is uploaded: a lost answer, a torn or missing file.
+ * Returns the names of its torn files; their operations count as not uploaded, so they are written again.
+ */
 async function reconcile(store, remote, own) {
+  const torn = new Set();
   let covered = 0;
   for (const segment of own) {
-    if (segment.first !== covered + 1) break;
+    if (segment.first > covered + 1) break;
     if (segment.last > store.pushed) {
       if (segment.last > store.lastSeq()) throw new CopiedProfileError(segment.name);
-      const found = await remote.read(segment.name);
-      if (!found) break;
-      const mine = store.ownOps(segment.first, segment.last);
-      const there = await decodeSegment(found.bytes, segment);
+      const bytes = await remote.read(segment.name);
+      const there = bytes && (await decodeSegment(bytes, segment));
       if (!there) {
-        // Torn while this device wrote it: the only case of replacing a file, and only the version just read.
-        if (!(await remote.replace(segment.name, await encodeSegment(mine), found.etag))) break;
-      } else if (JSON.stringify(there) !== JSON.stringify(mine)) {
+        torn.add(segment.name);
+        continue;
+      }
+      if (JSON.stringify(there) !== JSON.stringify(store.ownOps(segment.first, segment.last))) {
         throw new CopiedProfileError(segment.name);
       }
     }
-    covered = segment.last;
+    covered = Math.max(covered, segment.last);
   }
   store.pushed = covered;
+  return torn;
 }
 
 /**
@@ -98,29 +103,35 @@ async function reconcile(store, remote, own) {
  * `waiting` names the files that could not be taken in yet; they are tried again in the next round.
  */
 export async function sync(store, remote) {
+  store.bind(remote.place);
+  await remote.prepare();
   const segments = segmentsIn(await remote.list());
-  await reconcile(store, remote, segments.filter((s) => s.device === store.device));
+  const torn = await reconcile(store, remote, segments.filter((s) => s.device === store.device));
 
   const report = { pulled: 0, pushed: 0, waiting: [] };
-  const stopped = new Set();
+  const skipped = [];
   for (const segment of segments) {
     const known = store.lastSeq(segment.device);
     if (segment.device === store.device || segment.last <= known) continue;
-    // After a gap or a torn file nothing more of that device is taken in, so its operations never have a hole.
-    const found = stopped.has(segment.device) || segment.first > known + 1 ? undefined : await remote.read(segment.name);
-    const ops = found && (await decodeSegment(found.bytes, segment));
+    // A file that starts after a gap is not taken in, so the operations of a device never have a hole.
+    const bytes = segment.first > known + 1 ? undefined : await remote.read(segment.name);
+    const ops = bytes && (await decodeSegment(bytes, segment));
     if (!ops) {
-      stopped.add(segment.device);
-      report.waiting.push(segment.name);
+      skipped.push(segment);
       continue;
     }
-    store.apply(ops);
-    report.pulled += ops.length;
+    const fresh = ops.filter((op) => op.seq > known);
+    store.apply(fresh);
+    report.pulled += fresh.length;
   }
+  // A torn file does not matter once its operations came in another file.
+  report.waiting = skipped.filter((s) => s.last > store.lastSeq(s.device)).map((s) => s.name);
 
   for (let ops; (ops = store.ownOps(store.pushed + 1, store.pushed + SEGMENT_OPS)).length > 0; ) {
     const [first, last] = [ops[0].seq, ops.at(-1).seq];
-    const name = `changes-${store.device}-${pad(first)}-${pad(last)}.jsonl`;
+    const range = `changes-${store.device}-${pad(first)}-${pad(last)}`;
+    let name = `${range}.jsonl`;
+    for (let again = 2; torn.has(name); again++) name = `${range}-${again}.jsonl`;
     if (!(await remote.create(name, await encodeSegment(ops)))) {
       // It appeared after the listing; the next round compares it.
       report.waiting.push(name);
@@ -144,9 +155,9 @@ function snapshotsIn(files) {
 /** The snapshot with the most operations that is whole; a torn one is passed over. */
 export async function readSnapshot(remote) {
   for (const { name, hash } of snapshotsIn(await remote.list())) {
-    const found = await remote.read(name);
-    if (found && (await sha256(found.bytes)) === hash) {
-      return { name, bytes: found.bytes };
+    const bytes = await remote.read(name);
+    if (bytes && (await sha256(bytes)) === hash) {
+      return { name, bytes };
     }
   }
   return undefined;
@@ -154,25 +165,28 @@ export async function readSnapshot(remote) {
 
 /** Writes a snapshot under a new name, reads it back, and only then deletes this device's older ones but one. */
 export async function publishSnapshot(store, remote) {
+  store.bind(remote.place);
+  await remote.prepare();
   const bytes = store.snapshot();
   const hash = await sha256(bytes);
   const name = `snapshot-${pad(store.opCount())}-${store.device}-${hash}.sqlite`;
-  if (!(await remote.create(name, bytes))) {
-    const found = await remote.read(name);
-    if (found && (await sha256(found.bytes)) !== hash && !(await remote.replace(name, bytes, found.etag))) {
-      throw new Error(`${name} changed while it was repaired`);
-    }
+  const whole = async (file, wanted) => {
+    const found = await remote.read(file);
+    return found !== undefined && (await sha256(found)) === wanted;
+  };
+  if (!(await remote.create(name, bytes)) && !(await whole(name, hash))) {
+    // Torn. The name says what the content has to be, so nothing else can be lost by deleting it.
+    await remote.remove(name);
+    await remote.create(name, bytes);
   }
-  const back = await remote.read(name);
-  if (!back || (await sha256(back.bytes)) !== hash) {
+  if (!(await whole(name, hash))) {
     throw new Error(`${name} did not arrive whole`);
   }
   const own = snapshotsIn(await remote.list()).filter((s) => s.device === store.device && s.name !== name);
   // The first of the rest stays as the one before; it may be torn, so whole ones are looked for.
   let kept = false;
   for (const old of own) {
-    const found = kept ? undefined : await remote.read(old.name);
-    if (found && (await sha256(found.bytes)) === old.hash) {
+    if (!kept && (await whole(old.name, old.hash))) {
       kept = true;
     } else {
       await remote.remove(old.name);

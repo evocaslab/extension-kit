@@ -2,7 +2,7 @@
 import sqlite3InitModule from "@sqlite.org/sqlite-wasm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { openRemote } from "../src/remote.js";
-import { foldRow, Store } from "../src/store.js";
+import { foldRow, OtherPlaceError, Store } from "../src/store.js";
 import { CopiedProfileError, publishSnapshot, readSnapshot, sync } from "../src/sync.js";
 import { FakeWebdav } from "./fake-webdav.js";
 
@@ -103,7 +103,7 @@ describe("two devices", () => {
     expect(stateOf(a)).toEqual(stateOf(b));
     expect(a.items().map((i) => i.id).sort()).toEqual([ids[1], ids[2]].sort());
     expect(a.conflicts()).toMatchObject([{ row: ids[1], field: "deleted", device: a.device }]);
-    b.remove(ids[1]);
+    b.settle(ids[1], "deleted", 1);
     await settleDown(a, b);
     expect(a.items()).toHaveLength(1);
     expect(a.conflicts()).toEqual([]);
@@ -149,6 +149,35 @@ describe("interrupted uploads of changes", () => {
     expect((await sync(b, remote)).waiting).toEqual([]);
   });
 
+  it("writes a torn file again under a new name, however often it is torn, and says so until then", async () => {
+    const { a, b, ids } = await pair();
+    a.edit(ids[0], "title", "important");
+    for (let i = 0; i < 2; i++) {
+      server.fault = { match: /changes-/, kind: "half" };
+      await expect(sync(a, remote)).rejects.toThrow();
+      expect(a.lastSeq() - a.pushed).toBe(1);
+      expect((await sync(b, remote)).waiting).toHaveLength(i + 1);
+    }
+    expect((await sync(a, remote)).pushed).toBe(1);
+    expect(server.refused).toEqual([]);
+    a.edit(ids[1], "title", "a later file");
+    await sync(a, remote);
+    expect(await sync(b, remote)).toMatchObject({ pulled: 2, waiting: [] });
+    expect(stateOf(b)).toEqual(stateOf(a));
+    expect(await sync(a, remote)).toEqual({ pulled: 0, pushed: 0, waiting: [] });
+  });
+
+  it("passes over a file of a later format and goes on with the other devices", async () => {
+    const { a, b, ids } = await pair();
+    const other = crypto.randomUUID();
+    server.put(`app/changes-${other}-0000000001-0000000001.jsonl`, Buffer.from('{"format":2}\n'));
+    a.edit(ids[0], "title", "still arrives");
+    await sync(a, remote);
+    const report = await sync(b, remote);
+    expect(report).toMatchObject({ pulled: 1 });
+    expect(report.waiting).toHaveLength(1);
+  });
+
   it("writes its changes again when the folder was emptied", async () => {
     const { a } = await pair();
     server.files.clear();
@@ -175,14 +204,25 @@ describe("interrupted uploads of changes", () => {
 });
 
 describe("conditions", () => {
-  it("refuses to replace a version it has not read", async () => {
+  it("never writes over a file", async () => {
     await remote.create("x", new Uint8Array([1]));
-    const { etag } = await remote.read("x");
     expect(await remote.create("x", new Uint8Array([2]))).toBe(false);
-    server.put("app/x", Buffer.from([3]));
-    expect(await remote.replace("x", new Uint8Array([4]), etag)).toBe(false);
-    expect((await remote.read("x")).bytes).toEqual(new Uint8Array([3]));
-    expect(server.refused).toHaveLength(2);
+    expect(await remote.read("x")).toEqual(new Uint8Array([1]));
+    expect(server.refused).toHaveLength(1);
+  });
+
+  it.each(["another account", "another folder"])("stops before it writes or reads anything in %s", async (kind) => {
+    const { a, ids } = await pair();
+    a.edit(ids[0], "title", "private");
+    const before = { state: stateOf(a), files: new Map(server.files), folders: new Set(server.folders) };
+    if (kind === "another account") server.user = "someone-else";
+    const other = await openRemote(server.address(kind === "another account" ? "app" : "other"));
+    await expect(sync(a, other)).rejects.toThrow(OtherPlaceError);
+    await expect(publishSnapshot(a, other)).rejects.toThrow(OtherPlaceError);
+    expect({ state: stateOf(a), files: server.files, folders: server.folders }).toEqual(before);
+
+    server.user = "tester";
+    expect((await sync(a, remote)).pushed).toBe(1);
   });
 
   it("stops when a copy of the profile wrote under the same id, and overwrites nothing", async () => {

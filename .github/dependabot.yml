@@ -29,6 +29,7 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
+  # Goes with the spike: remove this entry when its folder moves or is deleted.
   - package-ecosystem: npm
     directory: /spikes/sqlite-in-nextcloud
     schedule:

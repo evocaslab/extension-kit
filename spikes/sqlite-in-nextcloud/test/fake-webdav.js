@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 
 const TOKEN = "fake-request-token";
-const DAV = "/remote.php/dav/files/tester/";
+const FILES = "/remote.php/dav/files/";
 
 async function bodyOf(request) {
   const chunks = [];
@@ -14,6 +14,8 @@ async function bodyOf(request) {
 
 export class FakeWebdav {
   files = new Map();
+  /** Who is signed in. All accounts see the same files here. */
+  user = "tester";
   folders = new Set([""]);
   /** Every request as `METHOD path`, for counting. */
   log = [];
@@ -61,14 +63,15 @@ export class FakeWebdav {
     if (this.delay > 0) await new Promise((resolve) => setTimeout(resolve, this.delay));
     if (path === "/index.php/apps/files/") {
       response.writeHead(200, { "Content-Type": "text/html" });
-      response.end(`<html><head data-requesttoken="${TOKEN}" data-user="tester"></head></html>`);
+      response.end(`<html><head data-requesttoken="${TOKEN}" data-user="${this.user}"></head></html>`);
       return;
     }
-    if (!path.startsWith(DAV) || request.headers.requesttoken !== TOKEN) {
+    const dav = `${FILES}${this.user}/`;
+    if (!path.startsWith(dav) || request.headers.requesttoken !== TOKEN) {
       response.writeHead(401).end();
       return;
     }
-    const name = path.slice(DAV.length).replace(/\/$/, "");
+    const name = path.slice(dav.length).replace(/\/$/, "");
     const file = this.files.get(name);
     switch (request.method) {
       case "MKCOL":
@@ -122,11 +125,11 @@ export class FakeWebdav {
       `<d:response><d:href>${href}</d:href><d:propstat><d:prop>${props}</d:prop></d:propstat></d:response>`;
     return (
       '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">' +
-      one(`${DAV}${folder}/`, "<d:resourcetype><d:collection/></d:resourcetype>") +
+      one(`${FILES}${this.user}/${folder}/`, "<d:resourcetype><d:collection/></d:resourcetype>") +
       inside
         .map(([name, { bytes, modified }]) =>
           one(
-            DAV + name,
+            `${FILES}${this.user}/${name}`,
             `<d:resourcetype/><d:getcontentlength>${bytes.length}</d:getcontentlength>` +
               `<d:getlastmodified>${modified}</d:getlastmodified>`,
           ),

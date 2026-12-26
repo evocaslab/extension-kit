@@ -5,15 +5,20 @@ through a person's own Nextcloud, without a server of its own? Measured on 2026-
 
 ## Answer
 
-**Provisional go (logic tests not run yet)**, with conditions, for small personal data (up to about 10,000 rows, a few devices). SQLite runs well inside a
-Manifest V3 extension, and files that are written once make the sync safe without a live shared database.
+**Provisional go (the current code has not been tested yet)**, with conditions, for small personal data: up to about
+10,000 rows and a few devices of one person. SQLite runs well inside a Manifest V3 extension, and files that are written
+once avoid that two devices write the same file. They do not make the sync safe by themselves: see [Limits](#limits).
 
 Before a real app uses it:
 
-1. Run it against a real Nextcloud. Everything below used a fake server.
-2. Build compaction. Change files are never deleted here, so the folder and the operation table only grow.
-3. Decide what happens to a copied or restored browser profile. The spike detects it and stops; it does not repair it.
-4. See `test/sync.test.js` pass in `spike-sqlite.yml` (see [What was not checked](#what-was-not-checked)).
+1. Run the built extension against a real Nextcloud, signed in, through the usual reverse proxy. Cut the upload of a
+   change file midway, sync again, and check that a second device gets the change. Then sign in as another user and check
+   that sync stops. The manifest allows only `127.0.0.1`: this needs the server's address in `host_permissions`.
+2. See `test/sync.test.js` pass in `spike-sqlite.yml`, and run the browser test again
+   (see [What was not checked](#what-was-not-checked)).
+3. Build compaction. Change files are never deleted here, so the folder and the operation table only grow.
+4. Decide what happens to a copied or restored browser profile. The spike detects it and stops, unless both copies sync
+   at the same moment; it does not repair it.
 
 No-go for several people editing one data set live, or for data that must never merge by rule (payments, stock limits).
 
@@ -27,8 +32,13 @@ No-go for several people editing one data set live, or for data that must never 
   in the `conflicts` table until the person settles it. A delete loses against an edit made elsewhere meanwhile.
 - **Files are written once.** A device writes only names with its own id, always with `If-None-Match: *`:
   `changes-<device>-<first>-<last>.jsonl` (with a SHA-256 in its first line) and
-  `snapshot-<operations>-<device>-<sha256>.sqlite`. A reader skips a file that is not whole and says so.
-- **The one replacement.** A device replaces only its own torn file, with `If-Match` on the version it just read.
+  `snapshot-<operations>-<device>-<sha256>.sqlite`.
+- **Torn files.** A reader skips a change file that is not whole **and every later file of that device**, and names them
+  as waiting. The device that wrote it counts those changes as not uploaded and writes them again under a new name
+  (`...-2.jsonl`), after which the readers go on. Nothing is compared by ETag, so a proxy that changes ETags does no
+  harm. A torn snapshot is deleted and written again; its name fixes what the content has to be.
+- **One place.** The first sync ties the database to the server, account and folder. With any other it stops with an
+  error before it reads or writes there. An app should show the account before that first sync.
 - **Snapshots** are ordinary SQLite files (`items`, `conflicts`, `ops`). A new one is read back before older ones are
   deleted, and one older whole snapshot is kept. No device reads its data from a snapshot yet.
 
@@ -36,6 +46,10 @@ No-go for several people editing one data set live, or for data that must never 
 
 "Browser" is headless Chrome for Testing 161 on Linux with the built extension; two profiles were the two devices, run
 one after the other. The server was always the fake one in `test/fake-webdav.js`, on the same machine.
+
+These are results of the first version of the code (2026-12-26). Afterwards the repair of torn files, the tie to one
+account, unknown formats, one case of `settle` and the manifest's permissions changed, and the browser test was not
+repeated.
 
 | Done when | Result |
 | --- | --- |
@@ -50,8 +64,9 @@ Chrome repeated an upload by itself after the connection dropped (two PUTs in th
 
 ### Sizes and times
 
-One run on a fast desktop; a second run differed by less than a factor of two. A row is two fields, so two operations. The extension is 1.15 MB, of which SQLite's
-WebAssembly file is 909 KB (417 KB with gzip). The first open took 418 ms, one after a restart 82 ms.
+One run on a fast desktop; a second run differed by less than a factor of two. A row is two fields, so two operations.
+The extension is 1.15 MB, of which SQLite's WebAssembly file is 909 KB (417 KB with gzip). The first open took 418 ms,
+one after a restart 82 ms.
 
 | | 1,000 rows | 1,000 rows, 100 ms per answer | 10,000 rows | 50,000 rows |
 | --- | --- | --- | --- | --- |
@@ -69,6 +84,17 @@ Gzip would shrink change files and snapshots to about a fifth. It is not built.
 
 ### Limits
 
+- **Do not share the folder.** The checksum finds damage, not forgery: whoever can write there can add changes in the
+  name of any device.
+- **Two copies of one profile that sync at the same moment are not detected.** Both list the folder before either
+  writes, the files overlap, and devices can end up different without an error.
+- A change file that is damaged after its upload (a server restored from a backup, say) is not repaired. New devices stop
+  there and name it as waiting; the device that wrote it does not notice.
+- If the folder is lost, each device writes only its own changes again. Those of a device no longer in use do not come
+  back, and nothing says so.
+- Change files of a later format are named as waiting, not explained. The local tables have no version, so there is no
+  way to upgrade them yet.
+- The page can only add and show rows. Sync, editing, deleting and settling are reachable only through the test.
 - Each sync with changes adds a file, and every sync lists the whole folder.
 - A snapshot is built in memory and sent as one PUT. The server's request limit and timeouts apply; Nextcloud's manual
   names 1 GiB as Apache's default for clients that do not split uploads.
@@ -110,17 +136,17 @@ Read on 2026-12-26; "seen" was also observed in the browser run.
 
 - **Compaction**: a device deletes its change files up to N only once a whole snapshot covers them, and a device that
   finds a gap takes the operations from the snapshot. Without the second half, the first loses data.
-- **Into the kit's `nextcloud` package**: the ETag of a read, and replacing a file only with `If-Match`. Today it can
-  only create, or overwrite without a condition.
+- **The Dependabot entry** for this folder goes when the spike ends: when the code moves into an app or the kit, or when
+  the folder is deleted.
 
 ## What was not checked
 
-- `test/sync.test.js` was **not run yet**. The workflow `spike-sqlite.yml` runs it on the first pull request. It covers
-  clock errors, deletes, any order of operations, a lost answer, a missing file and a copied profile. Until it passes,
-  those behaviours are written, not proven.
+- `test/sync.test.js`: the 16 tests of the first version passed on 2026-12-26 in a reviewer's local copy (Node 26.14,
+  fake server). **The current code and the tests added with it have not run anywhere.** `spike-sqlite.yml` runs them on
+  the first pull request, and only on pull requests, not on `main`.
 - The browser test runs by hand only. It needs a browser download, kills processes and takes measurements, and nobody
   has seen how stable that is on a hosted runner.
-- Nothing ran against a real Nextcloud: ETags behind a compressing proxy, locks (423), quotas, sign-in, shared folders.
+- Nothing ran against a real Nextcloud: locks (423), quotas, sign-in, proxies. The fake server checks no cookies.
 - Both devices were never open at the same time, and no other browser or operating system was tried.
 - Nobody looked into the Chrome Web Store review.
 
