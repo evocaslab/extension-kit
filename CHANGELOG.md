@@ -5,6 +5,16 @@ while `0.x`).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
+**Migration**: `NextcloudKey` has two new keys (`error.createFolder`, `error.delete`, worded in `nextcloudEn` and
+`nextcloudUk`).
+
+### Added: Nextcloud folders
+
+- `nextcloud`: `createFolder`, `deleteFile` and `readFileIfExists`.
+- `nextcloud`: `listFiles` works without `DOMParser`, so in a service worker too.
+
 ## [0.5.0] - 2026-12-26
 
 **Migration**: `UpdateErrorCode` has a new code, `redirected`, and `NextcloudKey` three new keys (`error.redirected`,

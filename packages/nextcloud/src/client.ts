@@ -28,7 +28,7 @@ export interface Session {
 export interface Options {
   /** Defaults to the global `fetch`. */
   fetch?: typeof fetch;
-  /** Defaults to `DOMParser` (a page has it; a service worker has not). */
+  /** Defaults to `DOMParser`; without one (a service worker) `listFiles` reads the answer itself. */
   parseXml?: (text: string) => Document;
   /** `createFile` only: replace a file of that name (default off: an existing file is refused as `error.exists`). */
   overwrite?: boolean;
@@ -191,6 +191,52 @@ export async function openSession(folder: Folder, options: Options = {}): Promis
   return session;
 }
 
+/** One `<response>` of a multistatus, as far as a listing needs it. */
+interface Listed {
+  href: string;
+  collection: boolean;
+  size: string;
+  modified: string;
+}
+
+function fromDocument(xml: Document): Listed[] {
+  return Array.from(xml.getElementsByTagNameNS("DAV:", "response"), (item) => {
+    const field = (tag: string) => item.getElementsByTagNameNS("DAV:", tag)[0]?.textContent ?? "";
+    return {
+      href: field("href"),
+      collection: item.getElementsByTagNameNS("DAV:", "collection").length > 0,
+      size: field("getcontentlength"),
+      modified: field("getlastmodified"),
+    };
+  });
+}
+
+/** The same without a DOM. Split at the closing tags, so that a hostile body is still read in linear time. */
+function fromText(text: string): Listed[] {
+  return text
+    .split(/<\/(?:[\w-]+:)?response\s*>/)
+    .slice(0, -1)
+    .map((item) => {
+      const field = (tag: string) =>
+        unescapeHtml(new RegExp(`<(?:[\\w-]+:)?${tag}(?:\\s[^<>]*)?(?<!/)>([^<]*)<`).exec(item)?.[1] ?? "");
+      return {
+        href: field("href"),
+        collection: /<(?:[\w-]+:)?collection[\s/>]/.test(item),
+        size: field("getcontentlength"),
+        modified: field("getlastmodified"),
+      };
+    });
+}
+
+function listed(text: string, parseXml: Options["parseXml"]): Listed[] {
+  if (parseXml) {
+    return fromDocument(parseXml(text));
+  }
+  return typeof DOMParser === "undefined"
+    ? fromText(text)
+    : fromDocument(new DOMParser().parseFromString(text, "application/xml"));
+}
+
 /** The files of the folder, by name (natural order). `~$name` lock files of desktop editors are left out. */
 export async function listFiles(folder: Folder, session: Session, options: Options = {}): Promise<Entry[]> {
   const res = await send(
@@ -207,18 +253,14 @@ export async function listFiles(folder: Folder, session: Session, options: Optio
   if (res.status !== 207) {
     throw await refused(res, session, "error.list", { why: why(res.status) });
   }
-  const text = await res.text();
-  const xml = options.parseXml ? options.parseXml(text) : new DOMParser().parseFromString(text, "application/xml");
   const entries: Entry[] = [];
-  for (const item of xml.getElementsByTagNameNS("DAV:", "response")) {
-    const field = (tag: string) => item.getElementsByTagNameNS("DAV:", tag)[0]?.textContent ?? "";
-    const href = field("href");
-    if (item.getElementsByTagNameNS("DAV:", "collection").length > 0 || href.endsWith("/")) {
+  for (const { href, collection, size, modified } of listed(await res.text(), options.parseXml)) {
+    if (collection || href.endsWith("/")) {
       continue;
     }
     const name = decodeURIComponent(href.slice(href.lastIndexOf("/") + 1));
     if (!name.startsWith("~$")) {
-      entries.push({ name, size: Number(field("getcontentlength")), modified: field("getlastmodified") });
+      entries.push({ name, size: Number(size), modified });
     }
   }
   return entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -244,6 +286,61 @@ export async function readFile(
     throw await refused(res, session, "error.read", { name, why: why(res.status) });
   }
   return new Uint8Array(await res.arrayBuffer());
+}
+
+/** Like `readFile`, but `undefined` for a file that is not there (`404`). */
+export async function readFileIfExists(
+  folder: Folder,
+  session: Session,
+  name: string,
+  options: Options = {},
+): Promise<Uint8Array | undefined> {
+  const res = await send(
+    davUrl(folder, session.user, name),
+    { method: "GET", headers: { requesttoken: session.token } },
+    options,
+  );
+  if (res.status === 404) {
+    return undefined;
+  }
+  if (!res.ok) {
+    throw await refused(res, session, "error.read", { name, why: why(res.status) });
+  }
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/** Creates the folder itself (its parent must exist); a folder that is already there is fine. */
+export async function createFolder(folder: Folder, session: Session, options: Options = {}): Promise<void> {
+  const res = await send(
+    davUrl(folder, session.user),
+    { method: "MKCOL", headers: { requesttoken: session.token } },
+    options,
+  );
+  // 405 is Nextcloud's answer for a folder that exists.
+  if (res.status !== 201 && res.status !== 405) {
+    throw await refused(res, session, "error.createFolder", { dir: folder.dir, why: why(res.status, true) });
+  }
+}
+
+/** Deletes one file of the folder; a file that is already gone is fine. */
+export async function deleteFile(
+  folder: Folder,
+  session: Session,
+  name: string,
+  options: Options = {},
+): Promise<void> {
+  // These addresses name the folder itself or its parent, and DELETE takes a folder with everything in it.
+  if (name === "" || name === "." || name === "..") {
+    throw new NextcloudError("error.path");
+  }
+  const res = await send(
+    davUrl(folder, session.user, name),
+    { method: "DELETE", headers: { requesttoken: session.token } },
+    options,
+  );
+  if (res.status !== 204 && res.status !== 404) {
+    throw await refused(res, session, "error.delete", { name, why: why(res.status) });
+  }
 }
 
 /** Upload a file; an existing file of that name is refused (`error.exists`) unless `options.overwrite` is true. */

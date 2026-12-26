@@ -1,6 +1,8 @@
 export {
   createFile,
+  createFolder,
   davUrl,
+  deleteFile,
   listFiles,
   mayCreate,
   openSession,
@@ -8,6 +10,7 @@ export {
   parseFolderUrl,
   parseSession,
   readFile,
+  readFileIfExists,
   saveFolder,
   serverReason,
   unescapeHtml,
