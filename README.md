@@ -8,6 +8,17 @@
 Shared TypeScript packages for browser extensions. Small, app-neutral, with their own tests; every input is an argument
 (a browser object, a storage area, a fetch function), nothing is read from a hidden global.
 
+**New here?** [First steps](docs/first-steps.md) builds a small working extension with it.
+
+## Do not use it if
+
+- You are looking for a framework that builds the extension, writes the manifest and handles several browsers. The best
+  known is [WXT](https://wxt.dev/), which has its own storage and i18n helpers and is the better start for most
+  extensions. This kit is only a set of libraries, to be used with a bundler such as WXT or Vite.
+- You write plain JavaScript without a bundler: the packages ship as TypeScript source.
+- You need the kit's own words and error messages in a language other than English or Ukrainian.
+- You need a stable API: releases are `0.x`, so a minor version may break it.
+
 ## In plain words
 
 `extension-kit` is a set of tested helper packages for people building browser extensions, so that common jobs are not
@@ -73,7 +84,7 @@ pnpm resolves `github:` over HTTPS and records the commit in the lock file, so t
 ## Usage
 
 The packages ship as TypeScript source, which a bundler (Vite, WXT, esbuild) and Vitest compile. Only
-`shell/vue` needs `vue`. Up to `v0.7.1` there is no `shell/vue`: its parts are in `shell`, which then needs
+`shell/vue` needs `vue`. Up to `v0.7.2` there is no `shell/vue`: its parts are in `shell`, which then needs
 `pnpm add vue` even in an extension that does not use Vue.
 
 The app page, with a theme and two languages:
