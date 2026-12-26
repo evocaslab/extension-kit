@@ -27,14 +27,21 @@ export interface Stored<T> {
 /** The logic without Vue's lifecycle: `start` once the page is ready, `stop` when it goes. */
 export function syncStored<T>(options: StoredOptions<T>): Stored<T> {
   const value = ref<T>();
-  // What this page wrote and has not yet heard back: an echo must not undo what was typed since.
-  const written = new Set<string>();
+  // What this page wrote and has not yet heard back, in order: an echo must not undo what was typed since.
+  const pending: string[] = [];
+  // What the storage holds, or will once the writes arrive: only a value that differs from it is written.
+  let last: string | undefined;
   let unsubscribe: (() => void) | undefined;
   watch(
     value,
     (next) => {
-      if (next !== undefined) {
-        written.add(options.canon(next));
+      if (next === undefined) {
+        return;
+      }
+      const text = options.canon(next);
+      if (text !== last) {
+        last = text;
+        pending.push(text);
         void options.save(next);
       }
     },
@@ -49,7 +56,15 @@ export function syncStored<T>(options: StoredOptions<T>): Stored<T> {
         }
         const next = options.read(raw);
         const text = options.canon(next);
-        if (!written.delete(text) && text !== options.canon(value.value)) {
+        // The echo of a write also covers the earlier ones: the storage may say nothing of a write that changed nothing.
+        const echoed = pending.indexOf(text);
+        pending.splice(0, echoed + 1);
+        if (echoed >= 0 && pending.length > 0) {
+          return;
+        }
+        // The last write's echo, or another page's write: either way this is what the storage holds.
+        last = text;
+        if (text !== options.canon(value.value)) {
           value.value = next;
         }
       });
