@@ -5,6 +5,12 @@ while `0.x`).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-26
+
+### Changed: store client
+
+- `update` accepts the store client 0.2 as well as 0.1; the kit is tested with 0.2.0.
+
 ## [0.7.0] - 2026-12-26
 
 ### Added: install script

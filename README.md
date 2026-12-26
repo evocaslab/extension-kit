@@ -64,7 +64,7 @@ The kit is one package at the repository root; the packages are its subpath expo
 a bare commit is never used). `update` is there from `v0.4.0` on.
 
 ```bash
-pnpm add github:evocaslab/extension-kit#v0.7.0
+pnpm add github:evocaslab/extension-kit#v0.7.1
 ```
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
@@ -100,7 +100,7 @@ allow another origin. An app's own requests with a token use `fetchPrivately(url
 checks the signed release. It is an optional peer dependency: an app that does not import `update` never installs it.
 
 ```bash
-pnpm add "github:evocaslab/extension-store#v0.1.0&path:/client"
+pnpm add "github:evocaslab/extension-store#v0.2.0&path:/client"
 ```
 
 ```ts
