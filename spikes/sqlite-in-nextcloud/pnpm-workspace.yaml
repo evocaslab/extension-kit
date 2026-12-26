@@ -1,0 +1,5 @@
+# Its own root, so that the kit's lock file stays free of the spike's packages. The same 7-day cooldown as the kit.
+packages: ["."]
+minimumReleaseAge: 10080
+allowBuilds:
+  esbuild: true

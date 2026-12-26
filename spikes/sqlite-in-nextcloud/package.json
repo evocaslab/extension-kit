@@ -1,0 +1,19 @@
+{
+  "name": "spike-sqlite-in-nextcloud",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Spike, not shipped: an extension with SQLite in private file storage, synced through Nextcloud",
+  "license": "MIT OR Apache-2.0",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build": "node build.js",
+    "test": "../../node_modules/.bin/vitest run --root .",
+    "browser": "node build.js && node test/browser.js"
+  },
+  "devDependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  }
+}
