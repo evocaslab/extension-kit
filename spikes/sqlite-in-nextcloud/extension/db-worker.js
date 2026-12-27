@@ -58,6 +58,8 @@ let round = Promise.resolve();
 
 self.addEventListener("message", async ({ data: { id, call, args } }) => {
   try {
+    // Only the calls listed above: a name such as "constructor" exists on every object.
+    if (!Object.hasOwn(calls, call)) throw new Error(`Unknown call: ${call}`);
     const state = await opened;
     const run = () => calls[call](state, ...args);
     const work = NETWORK.includes(call) ? round.then(run) : run();
