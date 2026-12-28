@@ -5,6 +5,12 @@
   <img alt="extension-kit logo" src="brand/generated/wordmark.svg" height="56">
 </picture>
 
+<!-- dossier:readme-badges:start -->
+
+[![CI](https://github.com/evocaslab/extension-kit/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/extension-kit/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/extension-kit?sort=semver&label=release)](https://github.com/evocaslab/extension-kit/tags) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/evocaslab/extension-kit/blob/HEAD/LICENSE)
+
+<!-- dossier:readme-badges:end -->
+
 Shared TypeScript packages for browser extensions. Small, app-neutral, with their own tests; every input is an argument
 (a browser object, a storage area, a fetch function), nothing is read from a hidden global.
 
@@ -74,9 +80,13 @@ trade-offs: [docs/decisions/](docs/decisions/).
 The kit is one package at the repository root; the packages are its subpath exports. Pin a release tag (a branch or
 a bare commit is never used). `update` is there from `v0.4.0` on.
 
+<!-- dossier:readme-install:start -->
+
 ```bash
 pnpm add github:evocaslab/extension-kit#v0.7.2
 ```
+
+<!-- dossier:readme-install:end -->
 
 pnpm resolves `github:` over HTTPS and records the commit in the lock file, so the lock file diff is the upgrade. A semver range
 (`#semver:^0.1.0`) also works, but the exact tag is preferred.
