@@ -7,7 +7,7 @@
 
 <!-- dossier:readme-badges:start -->
 
-[![CI](https://github.com/evocaslab/extension-kit/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/extension-kit/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/release/evocaslab/extension-kit)](https://github.com/evocaslab/extension-kit/releases/latest) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/evocaslab/extension-kit/blob/HEAD/LICENSE)
+[![CI](https://github.com/evocaslab/extension-kit/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/extension-kit/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/extension-kit?sort=semver&label=release)](https://github.com/evocaslab/extension-kit/tags) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/evocaslab/extension-kit/blob/HEAD/LICENSE)
 
 <!-- dossier:readme-badges:end -->
 
