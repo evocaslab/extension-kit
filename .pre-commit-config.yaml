@@ -23,6 +23,13 @@ repos:
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # v8.30.1
     hooks:
       - id: gitleaks
+  # The generated README blocks are current: `dossier readme --write` refreshes them.
+  - repo: https://github.com/evocaslab/dossier
+    rev: c6aa9bea371e5265d5a2296a58b21d588061245a # v0.8.1
+    hooks:
+      - id: dossier
+        name: dossier readme-current
+        args: [readme-current]
   - repo: local
     hooks:
       # The packages' own checks: types, lint (strictest typescript-eslint) and unit tests.
