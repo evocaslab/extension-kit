@@ -159,7 +159,7 @@ allow another origin. An app's own requests with a token use `fetchPrivately(url
 checks the signed release. It is an optional peer dependency: an app that does not import `update` never installs it.
 
 ```bash
-pnpm add "github:evocaslab/extension-store#v0.2.0&path:/client"
+pnpm add "github:evocaslab/extension-store#v0.2.1&path:/client"
 ```
 
 ```ts

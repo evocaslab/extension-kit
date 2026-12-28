@@ -179,8 +179,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0)
       '@evocaslab/extension-store-client':
-        specifier: github:evocaslab/extension-store#v0.2.0&path:/client
-        version: https://codeload.github.com/evocaslab/extension-store/tar.gz/537444eeac74adac9048f2b3e014bc4641119b63#path:/client
+        specifier: github:evocaslab/extension-store#v0.2.1&path:/client
+        version: https://codeload.github.com/evocaslab/extension-store/tar.gz/b8b92ed2d53f70946e981cf552a2f28e2b6661b0#path:/client
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -270,9 +270,9 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@evocaslab/extension-store-client@https://codeload.github.com/evocaslab/extension-store/tar.gz/537444eeac74adac9048f2b3e014bc4641119b63#path:/client':
-    resolution: {gitHosted: true, integrity: sha512-EzSOhHo+cP5UNwX3ayIv0q8IsaQ7Y+D2i+vSoRzk8qMm9nBWozqsm7zOdafBxsi3hmXN4tCAGhIz8ggkFvI+Ow==, path: /client, tarball: https://codeload.github.com/evocaslab/extension-store/tar.gz/537444eeac74adac9048f2b3e014bc4641119b63}
-    version: 0.2.0
+  '@evocaslab/extension-store-client@https://codeload.github.com/evocaslab/extension-store/tar.gz/b8b92ed2d53f70946e981cf552a2f28e2b6661b0#path:/client':
+    resolution: {gitHosted: true, integrity: sha512-ABaQKWCMpI8Awjs25KjnnOB90OGhIkgsplVTjIz6ITYal0l79fMNJRe/zKXNNPgnsSU7duIQPhxQYHDlkMxoHA==, path: /client, tarball: https://codeload.github.com/evocaslab/extension-store/tar.gz/b8b92ed2d53f70946e981cf552a2f28e2b6661b0}
+    version: 0.2.1
     engines: {node: '>=22.18'}
 
   '@humanfs/core@0.19.2':
@@ -1138,7 +1138,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@evocaslab/extension-store-client@https://codeload.github.com/evocaslab/extension-store/tar.gz/537444eeac74adac9048f2b3e014bc4641119b63#path:/client': {}
+  '@evocaslab/extension-store-client@https://codeload.github.com/evocaslab/extension-store/tar.gz/b8b92ed2d53f70946e981cf552a2f28e2b6661b0#path:/client': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
