@@ -16,7 +16,8 @@
     "./update": "./packages/update/src/index.ts"
   },
   "files": [
-    "packages"
+    "packages",
+    "!packages/**/*.test.ts"
   ],
   "scripts": {
     "lint": "eslint --max-warnings 0 .",
