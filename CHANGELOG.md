@@ -13,6 +13,10 @@ from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/s
 - `@evocaslab/extension-kit/shell` bundles in an extension that does not install `vue`. The parts that need Vue moved to
   `@evocaslab/extension-kit/shell/vue`.
 
+### Changed: smaller install
+
+- The installed package no longer carries the kit's own tests: 45% less to unpack, with the same code and exports.
+
 ## [0.7.2] - 2026-12-26
 
 ### Fixed: stored values
