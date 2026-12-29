@@ -15,7 +15,7 @@ loaded folder. The README says how a consumer installs and pins it.
   `update`, which builds on `nextcloud` and the folder writer of `shell`; a test may import across packages.
 - The signed release check is the store client's; do not write another one here.
 - Each package has its own tests next to the code (`packages/<name>/src/*.test.ts`). A new behaviour comes with one.
-- Never edit on `main`: work in a branch inside a worktree (`git worktree add -b <type>/<name> .worktrees/<name>
+- Never edit on `main`: work in a branch inside a worktree (`git worktree add -b <type>/<name> .claude/worktrees/<name>
   origin/main`). Commits are Conventional Commits.
 - Run `just q-check` before calling a change done. Never `--no-verify` or `SKIP=`; fix a failing hook at its cause.
 - WIP is committed and pushed to the work branch too. An unlanded or WIP branch merges origin/main first,
