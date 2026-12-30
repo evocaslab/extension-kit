@@ -21,6 +21,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # Our git-tag pins move by hand: Dependabot can propose an older tag here, and cooldown.exclude does not stop it
+    # (HQ practices/supply-chain-security, Downgrades). This also stops security-update PRs for them.
+    ignore:
+      - dependency-name: "@evocaslab/extension-store-client"
     groups:
       minor-and-patch:
         applies-to: version-updates
