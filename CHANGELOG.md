@@ -13,6 +13,17 @@ from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/s
 - `@evocaslab/extension-kit/shell` bundles in an extension that does not install `vue`. The parts that need Vue moved to
   `@evocaslab/extension-kit/shell/vue`.
 
+### Fixed: bugs found by a code hunt
+
+- `install`: a marker named `.` or `..` let `replace-folder.sh` empty a folder it had not made; those names and names
+  with `*`, `?`, `[` or a backslash are now refused.
+- `nextcloud`: a malformed character reference no longer throws or prints a function; two listing changes made at once
+  are both kept; only `http:` may be used instead of `https:` for this computer.
+- `shell`: after `stop`, `syncStored`/`useStored` take no late load and save no further change, and `start` works again;
+  a failed file write of an update releases the file.
+- `update`: a server address that ends in a bare `?` or `#` is refused.
+- `i18n`: a placeholder such as `{toString}` stays as written.
+
 ### Changed: smaller install
 
 - The installed package no longer carries the kit's own tests: 45% less to unpack, with the same code and exports.

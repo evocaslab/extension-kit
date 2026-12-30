@@ -24,13 +24,25 @@ export function readListing(stored: unknown, profileId: string): Listing | undef
     : undefined;
 }
 
-async function change(
+/** The last change of each area and key: the next one reads only after it has written. */
+const queues = new WeakMap<StorageArea, Map<string, Promise<void>>>();
+
+function change(
   area: StorageArea,
   key: string,
   edit: (all: Record<string, unknown>) => Record<string, unknown>,
 ): Promise<void> {
-  const all = record((await area.get(key))[key]);
-  await area.set({ [key]: edit(all) });
+  const keys = queues.get(area) ?? new Map<string, Promise<void>>();
+  queues.set(area, keys);
+  const next = (keys.get(key) ?? Promise.resolve())
+    // The failure of the one before is its caller's to see.
+    .catch(() => undefined)
+    .then(async () => {
+      const all = record((await area.get(key))[key]);
+      await area.set({ [key]: edit(all) });
+    });
+  keys.set(key, next);
+  return next;
 }
 
 export async function saveListing(

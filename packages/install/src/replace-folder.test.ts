@@ -59,6 +59,15 @@ describe("replace-folder.sh", () => {
     expect(readdirSync(to).sort()).toEqual([".app-folder", "manifest.json"]);
   });
 
+  // Every folder holds `.` and `..`, and a pattern would spare more than the marker when the old files go.
+  it.each([".", "..", "*", "?etter.txt", "[l]etter.txt", "a\\b"])("refuses %j as either marker", (name) => {
+    const to = folder("documents", { "letter.txt": "keep" });
+    expect(install(to, "--former-marker", name).status).toBe(2);
+    expect(run("--from", build, "--to", to, "--marker", name).status).toBe(2);
+    expect(readdirSync(to)).toEqual(["letter.txt"]);
+    expect(readFileSync(join(to, "letter.txt"), "utf8")).toBe("keep");
+  });
+
   it("takes an empty folder", () => {
     expect(install(folder("empty", {})).status).toBe(0);
   });

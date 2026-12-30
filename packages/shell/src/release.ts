@@ -15,6 +15,8 @@ export interface FileEntry {
   createWritable: () => Promise<{
     write: (data: Uint8Array<ArrayBuffer>) => Promise<void>;
     close: () => Promise<void>;
+    /** Gives the file up after a failure, which frees its lock (the browser's stream has it). */
+    abort?: () => Promise<void>;
   }>;
 }
 
@@ -47,8 +49,13 @@ async function writeFile(root: Dir, path: string, data: Uint8Array): Promise<voi
     dir = await dir.getDirectoryHandle(segment, { create: true });
   }
   const stream = await (await dir.getFileHandle(name, { create: true })).createWritable();
-  await stream.write(data.slice());
-  await stream.close();
+  try {
+    await stream.write(data.slice());
+    await stream.close();
+  } catch (error) {
+    await stream.abort?.().catch(() => undefined);
+    throw error;
+  }
 }
 
 /** Code and pages before the files that name them, the manifest last. */

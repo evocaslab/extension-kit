@@ -23,6 +23,7 @@ import {
   saveFolder,
   saveListing,
   serverReason,
+  unescapeHtml,
   withExtension,
 } from "./index";
 import type { NextcloudKey, Options, StorageArea } from "./index";
@@ -85,6 +86,14 @@ describe("parseFolderUrl", () => {
     });
   });
 
+  it.each(["ftp://localhost", "file://localhost", "file://127.0.0.1", "ws://127.0.0.1"])("takes only http for %s", (origin) => {
+    expect(key(() => parseFolderUrl(`${origin}/apps/files/`))).toBe("error.https");
+  });
+
+  it("takes plain http on this computer", () => {
+    expect(parseFolderUrl("http://localhost:8080/apps/files/").base).toBe("http://localhost:8080");
+  });
+
   it("refuses other addresses, plain http and dot segments", () => {
     expect(key(() => parseFolderUrl("Reports"))).toBe("error.url");
     expect(key(() => parseFolderUrl("https://example.org/s/AbCd"))).toBe("error.notFiles");
@@ -112,6 +121,14 @@ describe("the session", () => {
   it("reads the token and user the Files page carries", () => {
     const html = '<html><head data-user="o&#039;neil" data-requesttoken="abc+/=:def"><title></title></head>';
     expect(parseSession(html)).toEqual({ user: "o'neil", token: "abc+/=:def" });
+  });
+
+  it.each(["&#abc;", "&#123abc;", "&#9999999;", "&#x110000;", "&constructor;", "&toString;"])("leaves %s as written", (text) => {
+    expect(unescapeHtml(text)).toBe(text);
+  });
+
+  it("unescapes decimal, hexadecimal and named references", () => {
+    expect(unescapeHtml("&#65;&#x41;&#X41;&AMP;&#x10FFFF;")).toBe("AAA&\u{10ffff}");
   });
 
   it("is empty on a sign-in page", () => {
@@ -391,6 +408,34 @@ describe("the folder listing kept per profile", () => {
     expect(readListing(area.data.listing, "p1")).toEqual({ folder: "/Shared", names: ["a.docx"] });
     await forgetListing(area, "listing", "p1");
     expect(readListing(area.data.listing, "p1")).toBeUndefined();
+    expect(readListing(area.data.listing, "p2")?.folder).toBe("/Other");
+  });
+
+  it("keeps both of two changes made at once", async () => {
+    const area = memory();
+    await Promise.all([
+      saveListing(area, "listing", "p1", "/Shared", ["a.docx"]),
+      saveListing(area, "listing", "p2", "/Other", ["b.docx"]),
+    ]);
+    expect(readListing(area.data.listing, "p1")?.folder).toBe("/Shared");
+    expect(readListing(area.data.listing, "p2")?.folder).toBe("/Other");
+  });
+
+  it("goes on after a change that failed", async () => {
+    const area = memory();
+    const set = area.set.bind(area);
+    let failing = true;
+    area.set = (items) => {
+      if (failing) {
+        failing = false;
+        return Promise.reject(new Error("full"));
+      }
+      return set(items);
+    };
+    const first = saveListing(area, "listing", "p1", "/Shared", []);
+    const second = saveListing(area, "listing", "p2", "/Other", []);
+    await expect(first).rejects.toThrow("full");
+    await second;
     expect(readListing(area.data.listing, "p2")?.folder).toBe("/Other");
   });
 
