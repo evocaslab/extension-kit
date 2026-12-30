@@ -94,7 +94,8 @@ function baseAddress(input: string): string {
     throw new UpdateError("bad_address", {}, cause);
   }
   const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
-  if ((url.protocol !== "https:" && !local) || url.username + url.password + url.search + url.hash !== "") {
+  // `search` and `hash` are empty for a bare `?` or `#`, which `href` still carries.
+  if ((url.protocol !== "https:" && !local) || url.username + url.password !== "" || /[?#]/.test(url.href)) {
     throw new UpdateError("bad_address");
   }
   let base = url.href;
