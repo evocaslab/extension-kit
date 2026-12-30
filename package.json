@@ -41,11 +41,11 @@
     "@evocaslab/extension-store-client": "github:evocaslab/extension-store#v0.2.1&path:/client",
     "@types/node": "^26.6.12",
     "eslint": "10.17.0",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "8.76.0",
-    "vite": "8.4.2",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
     "vitest": "^5.1.2",
-    "vue": "^3.5.46"
+    "vue": "^3.5.48"
   }
 }
