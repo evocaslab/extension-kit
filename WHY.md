@@ -3,10 +3,7 @@
 `extension-kit` gives browser-extension developers five TypeScript subpath packages (`shell`, `theme`, `i18n`,
 `nextcloud`, `update`) and an unpacked-folder `install` script so common tasks are not rewritten per extension. Every
 external input—browser object, storage area, `fetch` function, clock—is passed as an argument rather than read from
-globals. No single existing library covers all five parts together (one page opened as pop-up, side panel, tab or
-window plus `<dialog>` focus handling and Vue storage sync; WCAG AA contrast-checked colour tokens; English/Ukrainian
-lookup with fallback and locale parity tests; Nextcloud WebDAV and OCS over the signed-in session; and signed
-self-update of an unpacked folder), though most extensions only need part of that list.
+globals. Most extensions need only some of these parts.
 
 ## When not to use it
 
@@ -15,7 +12,7 @@ self-update of an unpacked folder), though most extensions only need part of tha
 - You only need cross-context extension storage syncing or React storage hooks: use **`@plasmohq/storage`**.
 - You only need defaults, migrations and HTML `<form>` autosave over `chrome.storage.sync`: use
   **`webext-options-sync`**.
-- You only want Promise-based `browser.*` APIs on Chrome: use **`webextension-polyfill`**.
+- You only need `browser.*` APIs on a Chrome too old to have them: use **`webextension-polyfill`** (archived).
 - You need typed message passing across background, content scripts, popups, options, devtools and page windows: use
   **`webext-bridge`**.
 - You want general Vue UI, keyboard, color-mode or web-storage composables: use **`@vueuse/core`**.
@@ -28,30 +25,30 @@ self-update of an unpacked folder), though most extensions only need part of tha
 
 ## Compared with
 
-| Tool | What it does better | What it does not do of this job |
-| --- | --- | --- |
-| [WXT](https://wxt.dev/) | Vite build workflow with HMR, file-based entrypoints, manifest generation for Chrome/Firefox/Edge/Safari and MV2/MV3; `@wxt-dev/storage` adds area-prefixed keys, watching and versioned migrations (`defineItem`); `@wxt-dev/i18n` compiles YAML/JSON locales with pluralization and VS Code I18n Ally support. | No colour tokens or WCAG AA contrast check, no `<dialog>` modal focus helper, no unpacked-folder self-updater, no Nextcloud WebDAV/OCS session client, and its helpers read extension globals rather than injected arguments. |
-| [`@plasmohq/storage`](https://github.com/PlasmoHQ/storage) | Wraps `chrome.storage` (with `localStorage` fallback) across popup, options, content scripts and background, watches multiple keys with old/new values, and includes a React `useStorage` hook. | Storage only: no view shell, modal helper, Vue composables, theme tokens, i18n/parity check, unpacked self-update or Nextcloud client. |
-| [`webext-options-sync`](https://github.com/fregante/webext-options-sync) | Defaults, HTML options `<form>` autoload/autosave, update migrations and import/export over `chrome.storage.sync`. | Options storage only: no view shell, modal helper, Vue reactivity, themes, i18n, unpacked self-update or Nextcloud client. |
-| [`webextension-polyfill`](https://github.com/mozilla/webextension-polyfill) | Wraps Chrome's callback-based `chrome.*` APIs in the Promise-based `browser.*` namespace across browsers. | Low-level API polyfill only: no view shell, storage sync, modals, themes, i18n, unpacked self-update or Nextcloud client. |
-| [`webext-bridge`](https://github.com/serversideup/webext-bridge) | Typed Promise-based messaging (`sendMessage`/`onMessage`) across background, content scripts, popup, options, devtools and page windows. | Messaging only: no view shell, storage sync, modals, themes, i18n, unpacked self-update or Nextcloud client. |
-| [`@vueuse/core`](https://vueuse.org/) | Broad tree-shakable library of Vue composables including `useColorMode`, `onKeyStroke` and `useStorage` (`localStorage`/`sessionStorage` or custom drivers). | General Vue utilities: no extension view shell, `browser.storage` sync, WCAG AA colour tokens, i18n parity check, unpacked self-update or Nextcloud client. |
-| [`webdav`](https://github.com/perry-mitchell/webdav-client) | Full Promise-based WebDAV client for Node.js, browsers and React Native with stat, quotas, move/copy, streaming and Basic, Digest or OAuth token auth. | Generic WebDAV only: no Nextcloud signed-in session or request-token handling, no OCS endpoints, no English/Ukrainian error messages, and no extension shell, theme, i18n or updater. |
-| [`@nextcloud/auth`](https://github.com/nextcloud-libraries/nextcloud-auth) & [`@nextcloud/axios`](https://github.com/nextcloud-libraries/nextcloud-axios) | Official Nextcloud frontend helpers for current-user data, automatic CSRF request-token attachment and expired-token retries inside Nextcloud-hosted apps. | Built for Nextcloud server-hosted frontend apps rather than external browser extensions; no WebDAV folder listing or extension shell, theme, i18n or updater. |
-
 Checked on 2026-12-31.
+
+| Tool | What it does better | What it does not do of this job | Pick it instead when |
+| --- | --- | --- | --- |
+| [WXT](https://wxt.dev/) | Builds the whole extension: dev mode with HMR, file-based entrypoints, many browsers, MV2 and MV3; its storage package adds watching and versioned items (`defineItem`), its i18n package YAML/JSON messages with plural forms. | Its README lists no Nextcloud client, contrast-checked theme or self-update of an unpacked folder; its i18n follows the browser's language. | You start a new extension and want the build and structure handled. |
+| [`@plasmohq/storage`](https://github.com/PlasmoHQ/storage) | Extension storage with a `localStorage` fallback, `watch` with old and new values, a React `useStorage` hook. | Storage only. | You need storage shared between pages, mainly in React. |
+| [`webext-options-sync`](https://github.com/fregante/webext-options-sync) | Defaults, autosave for an options `<form>`, migrations, import and export, over `chrome.storage.sync`. | Options only. | You need an options page and little else. |
+| [`webextension-polyfill`](https://github.com/mozilla/webextension-polyfill) | Gives older Chrome the Promise-based `browser.*` namespace. | API names only. Archived: it gets no more updates, because Chrome now has `browser` itself. | You still support a Chrome without the `browser` namespace. |
+| [`webext-bridge`](https://github.com/serversideup/webext-bridge) | Messages between background, content scripts, popup, options, devtools and page windows, with [typed protocols](https://github.com/serversideup/webext-bridge/blob/main/docs/content/docs/3.guide/2.type-safe-protocols.md). | Messaging only. | Your parts talk to each other a lot. |
+| [`@vueuse/core`](https://vueuse.org/) | Many Vue composables, including `useColorMode`, `onKeyStroke` and `useStorage`. | General Vue helpers, not an extension or Nextcloud kit. | You need more Vue helpers than the few in this kit. |
+| [`webdav`](https://github.com/perry-mitchell/webdav-client) | A fuller WebDAV client for Node.js, browsers and React Native: stat, quota, move, copy; Basic, Digest or token auth. | Not made for the signed-in Nextcloud session or for OCS. | Your server is any WebDAV server. |
+| [`@nextcloud/auth`](https://github.com/nextcloud-libraries/nextcloud-auth) and [`@nextcloud/axios`](https://github.com/nextcloud-libraries/nextcloud-axios) | Nextcloud's own helpers: current user, request token added to requests, one retry after a CSRF failure. GPL-3.0-or-later. | No WebDAV folder operations. | You write an app that runs inside Nextcloud. |
 
 ## What stays out
 
 - **Extension build system, manifest generation, HMR and multi-browser packaging** — pair `extension-kit` with
   [WXT](https://wxt.dev/) or Vite.
-- **Promise normalization of `chrome.*` APIs** — use
-  [`webextension-polyfill`](https://github.com/mozilla/webextension-polyfill) and pass the `browser` object into
-  `extension-kit`.
+- **A `browser.*` polyfill**: current Chrome has the namespace itself; for an older one add
+  [`webextension-polyfill`](https://github.com/mozilla/webextension-polyfill) (archived) and pass its `browser` object
+  into `extension-kit`.
 - **Cross-context RPC messaging** between background, content scripts and UI pages — use
   [`webext-bridge`](https://github.com/serversideup/webext-bridge).
 - **General Vue DOM and state composables** outside `browser.storage` sync — use [`@vueuse/core`](https://vueuse.org/).
-- **Generic WebDAV protocol support** (arbitrary servers, streaming, quotas, Digest/OAuth auth) — use
+- **Generic WebDAV protocol support** (arbitrary servers, quotas, Digest or token auth) — use
   [`webdav`](https://github.com/perry-mitchell/webdav-client).
 - **Signed release verification** — stays in
   [`@evocaslab/extension-store-client`](https://github.com/evocaslab/extension-store), an optional peer dependency of
