@@ -16,6 +16,8 @@ Shared TypeScript packages for browser extensions. Small, app-neutral, with thei
 
 **New here?** [First steps](docs/first-steps.md) builds a small working extension with it.
 
+**Choosing a library?** [WHY.md](WHY.md) compares `extension-kit` with other tools and says when to pick one instead.
+
 ## Do not use it if
 
 - You are looking for a framework that builds the extension, writes the manifest and handles several browsers. The best

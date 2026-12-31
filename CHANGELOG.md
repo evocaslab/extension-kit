@@ -8,6 +8,10 @@ while `0.x`).
 **Migration**: import `useEscape`, `useStored`, `syncStored` and their types `KeyTarget`, `Stored` and `StoredOptions`
 from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/shell`.
 
+### Documentation: why extension-kit exists
+
+- `WHY.md`: explain why `extension-kit` exists, compare it with existing tools and link it from `README.md`.
+
 ### Fixed: `shell` without Vue
 
 - `@evocaslab/extension-kit/shell` bundles in an extension that does not install `vue`. The parts that need Vue moved to
