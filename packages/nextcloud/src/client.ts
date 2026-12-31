@@ -271,7 +271,8 @@ export async function listFiles(folder: Folder, session: Session, options: Optio
 
 /** The entries whose name ends with one of the extensions (`[".docx"]`), compared without case. */
 export function withExtension(entries: readonly Entry[], extensions: readonly string[]): Entry[] {
-  return entries.filter((entry) => extensions.some((extension) => entry.name.toLowerCase().endsWith(extension)));
+  const endings = extensions.map((extension) => extension.toLowerCase());
+  return entries.filter((entry) => endings.some((ending) => entry.name.toLowerCase().endsWith(ending)));
 }
 
 export async function readFile(

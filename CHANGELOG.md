@@ -18,7 +18,8 @@ from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/s
 - `install`: a marker named `.` or `..` let `replace-folder.sh` empty a folder it had not made; those names and names
   with `*`, `?`, `[` or a backslash are now refused.
 - `nextcloud`: a malformed character reference no longer throws or prints a function; two listing changes made at once
-  are both kept; only `http:` may be used instead of `https:` for this computer.
+  are both kept; only `http:` may be used instead of `https:` for this computer; `withExtension` also finds files when
+  the extension is given in capitals (`.DOCX`).
 - `shell`: after `stop`, `syncStored`/`useStored` take no late load and save no further change, and `start` works again;
   a failed file write of an update releases the file.
 - `update`: a server address that ends in a bare `?` or `#` is refused.
