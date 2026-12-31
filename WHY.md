@@ -29,14 +29,14 @@ Checked on 2026-12-31.
 
 | Tool | What it does better | What it does not do of this job | Pick it instead when |
 | --- | --- | --- | --- |
-| [WXT](https://wxt.dev/) | Builds the whole extension: dev mode with HMR, file-based entrypoints, many browsers, MV2 and MV3; its storage package adds watching and versioned items (`defineItem`), its i18n package YAML/JSON messages with plural forms. | Its README lists no Nextcloud client, contrast-checked theme or self-update of an unpacked folder; its i18n follows the browser's language. | You start a new extension and want the build and structure handled. |
-| [`@plasmohq/storage`](https://github.com/PlasmoHQ/storage) | Extension storage with a `localStorage` fallback, `watch` with old and new values, a React `useStorage` hook. | Storage only. | You need storage shared between pages, mainly in React. |
+| [WXT](https://wxt.dev/) | Builds the whole extension: dev mode with HMR, file-based entrypoints, many browsers, MV2 and MV3; its [storage package](https://wxt.dev/storage) adds watching and versioned items (`defineItem`), its [i18n package](https://wxt.dev/i18n) YAML/JSON messages with plural forms. | Its README lists no Nextcloud client, contrast-checked theme or self-update of an unpacked folder; [its i18n](https://wxt.dev/i18n) follows the browser's language. | You start a new extension and want the build and structure handled. |
+| [`@plasmohq/storage`](https://github.com/PlasmoHQ/storage) | Extension storage with a `localStorage` fallback, [`watch` for changes and a React `useStorage` hook](https://docs.plasmo.com/framework/storage). | Storage only. | You need storage shared between pages, mainly in React. |
 | [`webext-options-sync`](https://github.com/fregante/webext-options-sync) | Defaults, autosave for an options `<form>`, migrations, import and export, over `chrome.storage.sync`. | Options only. | You need an options page and little else. |
 | [`webextension-polyfill`](https://github.com/mozilla/webextension-polyfill) | Gives older Chrome the Promise-based `browser.*` namespace. | API names only. Archived: it gets no more updates, because Chrome now has `browser` itself. | You still support a Chrome without the `browser` namespace. |
 | [`webext-bridge`](https://github.com/serversideup/webext-bridge) | Messages between background, content scripts, popup, options, devtools and page windows, with [typed protocols](https://github.com/serversideup/webext-bridge/blob/main/docs/content/docs/3.guide/2.type-safe-protocols.md). | Messaging only. | Your parts talk to each other a lot. |
-| [`@vueuse/core`](https://vueuse.org/) | Many Vue composables, including `useColorMode`, `onKeyStroke` and `useStorage`. | General Vue helpers, not an extension or Nextcloud kit. | You need more Vue helpers than the few in this kit. |
+| [`@vueuse/core`](https://vueuse.org/functions) | Many Vue composables, including `useColorMode`, `onKeyStroke` and `useStorage`. | General Vue helpers, not an extension or Nextcloud kit. | You need more Vue helpers than the few in this kit. |
 | [`webdav`](https://github.com/perry-mitchell/webdav-client) | A fuller WebDAV client for Node.js, browsers and React Native: stat, quota, move, copy; Basic, Digest or token auth. | Not made for the signed-in Nextcloud session or for OCS. | Your server is any WebDAV server. |
-| [`@nextcloud/auth`](https://github.com/nextcloud-libraries/nextcloud-auth) and [`@nextcloud/axios`](https://github.com/nextcloud-libraries/nextcloud-axios) | Nextcloud's own helpers: current user, request token added to requests, one retry after a CSRF failure. GPL-3.0-or-later. | No WebDAV folder operations. | You write an app that runs inside Nextcloud. |
+| [`@nextcloud/auth`](https://github.com/nextcloud-libraries/nextcloud-auth) and [`@nextcloud/axios`](https://github.com/nextcloud-libraries/nextcloud-axios) | Nextcloud's own helpers: current user, [request token added to requests](https://github.com/nextcloud-libraries/nextcloud-axios/blob/main/lib/client.ts), [one retry after a CSRF failure](https://github.com/nextcloud-libraries/nextcloud-axios/blob/main/lib/interceptors/csrf-token.ts). [GPL-3.0-or-later](https://github.com/nextcloud-libraries/nextcloud-axios/blob/main/package.json). | No WebDAV folder operations. | You write an app that runs inside Nextcloud. |
 
 ## What stays out
 
@@ -56,8 +56,10 @@ Checked on 2026-12-31.
 
 ## Sources
 
-- WXT: [wxt.dev](https://wxt.dev/) and [github.com/wxt-dev/wxt](https://github.com/wxt-dev/wxt)
-- `@plasmohq/storage`: [github.com/PlasmoHQ/storage](https://github.com/PlasmoHQ/storage)
+- WXT: [wxt.dev](https://wxt.dev/), [storage](https://wxt.dev/storage), [i18n](https://wxt.dev/i18n) and
+  [github.com/wxt-dev/wxt](https://github.com/wxt-dev/wxt)
+- `@plasmohq/storage`: [github.com/PlasmoHQ/storage](https://github.com/PlasmoHQ/storage) and
+  [docs.plasmo.com](https://docs.plasmo.com/framework/storage)
 - `webext-options-sync`: [github.com/fregante/webext-options-sync](https://github.com/fregante/webext-options-sync)
 - `webextension-polyfill`: [github.com/mozilla/webextension-polyfill](https://github.com/mozilla/webextension-polyfill)
 - `webext-bridge`: [github.com/serversideup/webext-bridge](https://github.com/serversideup/webext-bridge)
