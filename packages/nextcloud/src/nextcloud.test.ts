@@ -290,7 +290,7 @@ describe("listFiles", () => {
     const entries = await listFiles(folder, session, options);
     expect(entries.map((entry) => entry.name)).toEqual(["b9.docx", "b10.docx", "na me.txt"]);
     expect(entries[0]?.size).toBe(3);
-    expect(withExtension(entries, [".DOCX".toLowerCase()]).map((entry) => entry.name)).toEqual(["b9.docx", "b10.docx"]);
+    expect(withExtension(entries, [".DOCX"]).map((entry) => entry.name)).toEqual(["b9.docx", "b10.docx"]);
   });
 
   it("reads the answer itself where there is no DOMParser", async () => {
