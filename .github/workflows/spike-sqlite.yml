@@ -37,3 +37,46 @@ jobs:
         working-directory: spikes/sqlite-in-nextcloud
       - run: pnpm test
         working-directory: spikes/sqlite-in-nextcloud
+
+  real-nextcloud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+        working-directory: spikes/sqlite-in-nextcloud
+      - run: pnpm exec playwright-core install --with-deps chromium
+        working-directory: spikes/sqlite-in-nextcloud
+      # A throwaway server: SQLite inside, an admin password made up for this run, gone with the runner.
+      - name: Start Nextcloud
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          docker run --detach --name nextcloud --publish 127.0.0.1:8080:80 \
+            --env SQLITE_DATABASE=nextcloud --env NEXTCLOUD_ADMIN_USER=admin \
+            --env NEXTCLOUD_ADMIN_PASSWORD="$password" --env NEXTCLOUD_TRUSTED_DOMAINS=127.0.0.1 \
+            nextcloud@sha256:8c1f902eaa3790823facb734357a6697d606ef483a19a9db2b4999635085cfe1 # 35-apache
+          curl --fail --silent --show-error --retry 60 --retry-delay 3 --retry-all-errors --retry-max-time 240 \
+            http://127.0.0.1:8080/status.php | grep '"installed":true'
+      - name: Browser test against it
+        working-directory: spikes/sqlite-in-nextcloud
+        env:
+          NEXTCLOUD: http://127.0.0.1:8080
+          ADMIN: admin
+        run: |
+          node build.js
+          CHROMIUM="$(node -e 'import("playwright-core").then((p) => console.log(p.chromium.executablePath()))')" \
+            WORK="$(mktemp -d)" SQLITE3="$(command -v sqlite3)" node test/real.js
+      - if: failure()
+        run: docker logs --tail 100 nextcloud
