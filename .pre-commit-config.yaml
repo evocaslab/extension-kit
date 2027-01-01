@@ -39,20 +39,20 @@ repos:
         language: system
         pass_filenames: false
         files: ^(packages/|.*\.(ts|js|json)$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)
-      # needs.yaml: schema, one-line reasons, and the README table generated from it.
+      # needs.yaml: schema, one-line reasons, and docs/needs.md generated from it.
       - id: needs-lint
         name: needs.yaml lint
         entry: needs lint
         language: python
-        additional_dependencies: ["evocaslab-needs==0.1.2"]
+        additional_dependencies: ["evocaslab-needs==0.2.0"]
         files: ^needs\.yaml$
         pass_filenames: false
       - id: needs-render
         name: needs.yaml render is current
         entry: needs render --check
         language: python
-        additional_dependencies: ["evocaslab-needs==0.1.2"]
-        files: ^(needs\.yaml|README\.md)$
+        additional_dependencies: ["evocaslab-needs==0.2.0"]
+        files: ^(needs\.yaml|README\.md|docs/needs\.md)$
         pass_filenames: false
   - repo: local
     hooks:

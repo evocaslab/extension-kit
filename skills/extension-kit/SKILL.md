@@ -32,4 +32,4 @@ takes its inputs as arguments (a browser object, a storage area, a fetch functio
 - The skill runs no scripts and fetches nothing.
 - Do not copy kit code into the app; if a part is missing, say so rather than forking it.
 - Only `update` builds on other packages; use only the ones the extension needs.
-- Details and signatures: the README and the sources in `packages/<name>/src`.
+- Details and signatures: `docs/usage.md` and the sources in `packages/<name>/src`.

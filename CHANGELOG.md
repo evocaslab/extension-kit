@@ -8,6 +8,11 @@ while `0.x`).
 **Migration**: import `useEscape`, `useStored`, `syncStored` and their types `KeyTarget`, `Stored` and `StoredOptions`
 from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/shell`.
 
+### Documentation: a shorter README
+
+- `README.md` is a front page; the package table and usage notes are in `docs/usage.md`, the plain-words text in
+  `WHY.md`, the needs table in `docs/needs.md`.
+
 ### Documentation: why extension-kit exists
 
 - `WHY.md`: explain why `extension-kit` exists, compare it with existing tools and link it from `README.md`.

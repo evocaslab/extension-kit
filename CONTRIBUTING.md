@@ -12,7 +12,11 @@ prek install
 just q-check
 ```
 
-`just q-ts` runs only the types, lint and unit tests of the packages.
+`just` lists every recipe; `just q-ts` runs only the types, lint and unit tests of the packages.
+
+## Release
+
+Set `version` in `package.json`, land it, then push an annotated tag `vX.Y.Z` that equals it.
 
 ## What a change to the kit needs
 
