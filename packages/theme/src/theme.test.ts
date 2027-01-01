@@ -68,7 +68,7 @@ describe("modes", () => {
 describe("startTheme", () => {
   type Listener = (event: Event) => void;
 
-  function setup(initial?: string) {
+  function setup(initial?: string, storage?: Pick<Storage, "getItem" | "setItem">) {
     const root: Root = { dataset: {}, style: { colorScheme: "" } };
     const values = new Map<string, string>(initial ? [["k", initial]] : []);
     const media = { matches: false, listeners: new Set<Listener>() };
@@ -82,7 +82,7 @@ describe("startTheme", () => {
         addEventListener: (_: string, listener: Listener) => media.listeners.add(listener),
         removeEventListener: (_: string, listener: Listener) => media.listeners.delete(listener),
       } as never,
-      storage: { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => void values.set(key, value) },
+      storage: storage ?? { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => void values.set(key, value) },
       key: "k",
       events: {
         addEventListener: (_: string, listener: Listener) => events.add(listener),
@@ -117,7 +117,22 @@ describe("startTheme", () => {
       listener({ key: "other" } as unknown as Event);
     }
     expect(root.dataset.theme).toBe("light");
+    expect(events.size).toBe(1);
+    expect(media.listeners.size).toBe(1);
     theme.stop();
     expect(events.size + media.listeners.size).toBe(0);
+  });
+
+  it("falls back to system and still applies setMode when storage throws", () => {
+    const blocked = () => {
+      throw new DOMException("blocked", "SecurityError");
+    };
+    const { root, theme } = setup(undefined, { getItem: blocked, setItem: blocked });
+    expect(theme.mode()).toBe("system");
+    expect(root.dataset).toEqual({});
+    expect(root.style.colorScheme).toBe("light dark");
+    theme.setMode("dark");
+    expect(root.dataset.theme).toBe("dark");
+    expect(root.style.colorScheme).toBe("dark");
   });
 });

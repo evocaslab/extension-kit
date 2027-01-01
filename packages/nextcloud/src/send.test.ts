@@ -135,7 +135,9 @@ describe("the Nextcloud client before a redirect to another origin", () => {
 
   it("mayCreate gives it nothing", async () => {
     const net = network({ [dav]: `${OTHER}/` });
-    await mayCreate(folder, session, { fetch: net.ask }).catch(() => undefined);
+    await expect(mayCreate(folder, session, { fetch: net.ask })).rejects.toMatchObject(
+      refusal("error.redirected", { from: HOME, to: OTHER }),
+    );
     expect(net.trusted()).toEqual([dav]);
   });
 });
