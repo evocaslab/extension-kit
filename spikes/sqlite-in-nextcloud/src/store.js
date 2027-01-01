@@ -140,8 +140,8 @@ export class Store {
     }
   }
 
-  #record(changes) {
-    const at = this.clock();
+  #record(changes, notBefore = 0) {
+    const at = Math.max(this.clock(), notBefore);
     let seq = this.lastSeq();
     this.apply(changes.map((change) => ({ ...change, device: this.device, seq: ++seq, at })));
   }
@@ -161,7 +161,8 @@ export class Store {
   edit(id, field, value) {
     const heads = this.#heads(id, field);
     const bases = heads.filter((op) => op.value === heads.at(-1).value).map(idOf);
-    this.#record([{ row: id, field, value, bases }]);
+    // A losing edit stays a head: the new edit is dated after it, so that a slow clock cannot make it win again.
+    this.#record([{ row: id, field, value, bases }], Math.max(0, ...heads.map((op) => op.at + 1)));
   }
 
   /** The person looked at the conflict and chose: the value replaces every edit known of the field. */

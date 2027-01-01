@@ -94,6 +94,18 @@ describe("two devices", () => {
     expect(a.conflicts()).toEqual([]);
   });
 
+  it("does not let a losing edit win again over a new one made with a clock behind it", async () => {
+    const { a, b, ids } = await pair();
+    a.edit(ids[0], "title", "from a");
+    b.edit(ids[0], "title", "from b");
+    await settleDown(a, b);
+    now = 5;
+    b.edit(ids[0], "title", "after both");
+    await settleDown(b, a);
+    expect(a.items().find((i) => i.id === ids[0]).title).toBe("after both");
+    expect(a.conflicts()).toMatchObject([{ value: "from a" }]);
+  });
+
   it("deletes everywhere, and an edit made elsewhere meanwhile brings the row back", async () => {
     const { a, b, ids } = await pair();
     a.remove(ids[0]);
