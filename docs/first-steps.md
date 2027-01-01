@@ -126,4 +126,4 @@ The extension is now in `dist/`. In Chrome, open `chrome://extensions`, switch o
 unpacked** and pick `dist/`. Click the new toolbar button: a tab opens with the theme switch. Pick **Dark** and reload
 the tab; the choice stays.
 
-Next: the [package table and usage notes](../README.md#usage).
+Next: the [package table and usage notes](usage.md).

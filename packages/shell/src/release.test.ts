@@ -127,6 +127,26 @@ describe("writing an update", () => {
     expect(root.all()).toContain("assets/page-AAAAAAAA.css");
   });
 
+  it.each(["write", "close"])("aborts the stream when %s fails, and reports that error", async (step) => {
+    const root = new Fake();
+    let aborted = 0;
+    const failing = (name: string) => (name === step ? Promise.reject(new Error(`${name} failed`)) : Promise.resolve());
+    root.getFileHandle = () =>
+      Promise.resolve({
+        createWritable: () =>
+          Promise.resolve({
+            write: () => failing("write"),
+            close: () => failing("close"),
+            abort: () => {
+              aborted += 1;
+              return Promise.reject(new Error("abort failed"));
+            },
+          }),
+      });
+    await expect(writeRelease(root, release(["a.js"]), layout)).rejects.toMatchObject({ detail: `${step} failed` });
+    expect(aborted).toBe(1);
+  });
+
   it("writes the manifest last", async () => {
     const order: string[] = [];
     const root = new Fake();

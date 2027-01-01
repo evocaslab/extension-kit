@@ -20,7 +20,7 @@ export interface TranslatorOptions<K extends string> {
 
 /** Puts `{name}` placeholders in; an unknown name stays as written. */
 export function fill(text: string, params: Params = {}): string {
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => String(params[name] ?? whole));
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => String((Object.hasOwn(params, name) ? params[name] : undefined) ?? whole));
 }
 
 /** The translator of a language: its text, else the default's, with the placeholders filled in. */

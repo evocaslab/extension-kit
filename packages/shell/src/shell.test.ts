@@ -190,6 +190,48 @@ describe("syncStored", () => {
     expect(listening()).toBe(false);
   });
 
+  it("ignores a load that arrives after stop", async () => {
+    const { stored, saved } = setup();
+    const started = stored.start();
+    stored.stop();
+    await started;
+    await nextTick();
+    expect(stored.value.value).toBeUndefined();
+    expect(saved).toEqual([]);
+  });
+
+  it("saves nothing after stop, and works again after another start", async () => {
+    const { stored, saved, push } = setup();
+    await stored.start();
+    await nextTick();
+    stored.stop();
+    stored.value.value = { a: 7, b: 7 };
+    await nextTick();
+    expect(saved).toEqual([{ a: 1, b: 2 }]);
+    await stored.start();
+    await nextTick();
+    expect(stored.value.value).toEqual({ a: 1, b: 2 });
+    stored.value.value = { a: 8, b: 8 };
+    await nextTick();
+    expect(saved.at(-1)).toEqual({ a: 8, b: 8 });
+    push({ a: 8, b: 8 });
+    push({ a: 9, b: 9 });
+    expect(stored.value.value).toEqual({ a: 9, b: 9 });
+  });
+
+  it("saves a change made just before stop", async () => {
+    const { stored, saved } = setup();
+    await stored.start();
+    await nextTick();
+    stored.value.value = { a: 6, b: 2 };
+    stored.stop();
+    await nextTick();
+    expect(saved).toEqual([
+      { a: 1, b: 2 },
+      { a: 6, b: 2 },
+    ]);
+  });
+
   /** A storage that tells of each write only when `echo` is called, in the order of the writes. */
   async function delayed() {
     const { stored, saved, push } = setup();

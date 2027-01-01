@@ -32,24 +32,26 @@ export function syncStored<T>(options: StoredOptions<T>): Stored<T> {
   // What the storage holds, or will once the writes arrive: only a value that differs from it is written.
   let last: string | undefined;
   let unsubscribe: (() => void) | undefined;
-  watch(
-    value,
-    (next) => {
-      if (next === undefined) {
-        return;
-      }
-      const text = options.canon(next);
-      if (text !== last) {
-        last = text;
-        pending.push(text);
-        void options.save(next);
-      }
-    },
-    { deep: true },
-  );
+  // Counts the stops: a load that was asked for before one of them is late.
+  let stops = 0;
+  const persist = (next: T | undefined) => {
+    if (next === undefined) {
+      return;
+    }
+    const text = options.canon(next);
+    if (text !== last) {
+      last = text;
+      pending.push(text);
+      void options.save(next);
+    }
+  };
+  const watching = () => watch(value, persist, { deep: true });
+  let unwatch: (() => void) | undefined = watching();
   return {
     value,
     start: async () => {
+      const asked = stops;
+      unwatch ??= watching();
       unsubscribe = options.onChange((raw) => {
         if (value.value === undefined) {
           return;
@@ -68,11 +70,24 @@ export function syncStored<T>(options: StoredOptions<T>): Stored<T> {
           value.value = next;
         }
       });
-      value.value = await options.load();
+      const loaded = await options.load();
+      if (asked === stops) {
+        value.value = loaded;
+      }
     },
     stop: () => {
+      stops += 1;
       unsubscribe?.();
       unsubscribe = undefined;
+      if (unwatch) {
+        unwatch();
+        unwatch = undefined;
+        // A change the watcher has not run for yet.
+        persist(value.value);
+      }
+      // No echo is heard from here on.
+      pending.length = 0;
+      last = undefined;
     },
   };
 }

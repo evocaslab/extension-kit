@@ -32,6 +32,14 @@ between them was written again in each extension.
 `update` is the one package built on others: it imports `nextcloud` and `shell/src/release` (no Vue). The store client is
 an optional peer dependency with a version range; the kit's own tests install it by tag.
 
+## Consequences
+
+- Good: every extension uses one release check, and an extension that does not update itself installs and ships nothing
+  new.
+- Good: an app that also uses the store client directly has one `StoreError` class, so `instanceof` works.
+- Bad: an app that uses `update` adds one line to its dependencies.
+- Bad: `update` is an exception to the rule that the packages do not import each other.
+
 ## Confirmation
 
 `packages/independence.test.ts` fails on any other import between packages, and when another package imports the client.

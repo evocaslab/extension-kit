@@ -469,7 +469,7 @@ describe("reading from a server", () => {
     }
   });
 
-  it.each(["", "http://files.example.org/x", "https://u:p@files.example.org/x", "https://files.example.org/x?key=1", "file:///x"])(
+  it.each(["", "http://files.example.org/x", "https://u:p@files.example.org/x", "https://files.example.org/x?key=1", "https://files.example.org/x?", "https://files.example.org/x#", "file:///x"])(
     "does not ask the base address %j",
     async (address) => {
       await expect(updater().find({ kind: "base", address })).rejects.toMatchObject({ code: "bad_address" });

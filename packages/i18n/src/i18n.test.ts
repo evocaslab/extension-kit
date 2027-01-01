@@ -24,6 +24,12 @@ describe("createTranslator", () => {
     expect(t("a.title", { name: "Ann" })).toBe("Привіт Ann");
   });
 
+  it("keeps a placeholder named like a member of every object", () => {
+    const t = createTranslator({ defaults: { odd: "{toString} {constructor}" }, locales: {}, locale: () => "en" });
+    expect(t("odd", {})).toBe("{toString} {constructor}");
+    expect(t("odd", { toString: "a", constructor: 2 })).toBe("a 2");
+  });
+
   it("falls back to English for a missing key and for an unknown language", () => {
     let locale = "uk";
     const t = createTranslator({ defaults, locales: { uk: {} }, locale: () => locale });

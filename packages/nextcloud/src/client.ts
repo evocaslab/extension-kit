@@ -42,7 +42,8 @@ export function parseFolderUrl(input: string): Folder {
   } catch {
     throw new NextcloudError("error.url");
   }
-  if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
+  const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+  if (url.protocol !== "https:" && !local) {
     throw new NextcloudError("error.https");
   }
   const found = /^(.*?)(?:\/index\.php)?\/apps\/files(?:\/|$)/.exec(url.pathname);
@@ -76,12 +77,14 @@ export function originPattern(folder: Folder): string {
 
 export function unescapeHtml(text: string): string {
   const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-  return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, code: string) => {
+  return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (all, code: string) => {
     if (code.startsWith("#")) {
       const hex = code[1]?.toLowerCase() === "x";
-      return String.fromCodePoint(Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10));
+      const point = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : all;
     }
-    return named[code.toLowerCase()] ?? all;
+    const name = code.toLowerCase();
+    return (Object.hasOwn(named, name) ? named[name] : undefined) ?? all;
   });
 }
 
@@ -268,7 +271,8 @@ export async function listFiles(folder: Folder, session: Session, options: Optio
 
 /** The entries whose name ends with one of the extensions (`[".docx"]`), compared without case. */
 export function withExtension(entries: readonly Entry[], extensions: readonly string[]): Entry[] {
-  return entries.filter((entry) => extensions.some((extension) => entry.name.toLowerCase().endsWith(extension)));
+  const endings = extensions.map((extension) => extension.toLowerCase());
+  return entries.filter((entry) => endings.some((ending) => entry.name.toLowerCase().endsWith(ending)));
 }
 
 export async function readFile(

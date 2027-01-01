@@ -8,10 +8,35 @@ while `0.x`).
 **Migration**: import `useEscape`, `useStored`, `syncStored` and their types `KeyTarget`, `Stored` and `StoredOptions`
 from `@evocaslab/extension-kit/shell/vue` instead of `@evocaslab/extension-kit/shell`.
 
+### Documentation: a shorter README
+
+- `README.md` is a front page; the package table and usage notes are in `docs/usage.md`, the plain-words text in
+  `WHY.md`, the needs table in `docs/needs.md`.
+
+### Documentation: why extension-kit exists
+
+- `WHY.md`: explain why `extension-kit` exists, compare it with existing tools and link it from `README.md`.
+
 ### Fixed: `shell` without Vue
 
 - `@evocaslab/extension-kit/shell` bundles in an extension that does not install `vue`. The parts that need Vue moved to
   `@evocaslab/extension-kit/shell/vue`.
+
+### Fixed: bugs found by a code hunt
+
+- `install`: a marker named `.` or `..` let `replace-folder.sh` empty a folder it had not made; those names and names
+  with `*`, `?`, `[` or a backslash are now refused.
+- `nextcloud`: a malformed character reference no longer throws or prints a function; two listing changes made at once
+  are both kept; only `http:` may be used instead of `https:` for this computer; `withExtension` also finds files when
+  the extension is given in capitals (`.DOCX`).
+- `shell`: after `stop`, `syncStored`/`useStored` take no late load and save no further change, and `start` works again;
+  a failed file write of an update releases the file.
+- `update`: a server address that ends in a bare `?` or `#` is refused.
+- `i18n`: a placeholder such as `{toString}` stays as written.
+
+### Changed: smaller install
+
+- The installed package no longer carries the kit's own tests: 45% less to unpack, with the same code and exports.
 
 ## [0.7.2] - 2026-12-26
 

@@ -20,7 +20,7 @@ takes its inputs as arguments (a browser object, a storage area, a fetch functio
 ## Steps
 
 1. Install a release tag, never a branch: `pnpm add github:evocaslab/extension-kit#vX.Y.Z` (latest tag on the
-   releases page). `vue` is needed only for `shell/vue` (up to `v0.7.1`: for any import of `shell`);
+   releases page). `vue` is needed only for `shell/vue` (up to `v0.7.2`: for any import of `shell`);
    `@evocaslab/extension-store-client` is needed only for `update`.
 2. Import from the subpath: `@evocaslab/extension-kit/shell`, `/theme`, `/i18n`, `/nextcloud`, `/update`; the colour tokens
    are `@evocaslab/extension-kit/theme/tokens.css`.
@@ -32,4 +32,4 @@ takes its inputs as arguments (a browser object, a storage area, a fetch functio
 - The skill runs no scripts and fetches nothing.
 - Do not copy kit code into the app; if a part is missing, say so rather than forking it.
 - Only `update` builds on other packages; use only the ones the extension needs.
-- Details and signatures: the README and the sources in `packages/<name>/src`.
+- Details and signatures: `docs/usage.md` and the sources in `packages/<name>/src`.

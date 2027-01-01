@@ -43,6 +43,10 @@ done
 
 [[ -n ${to} && -n ${marker} ]] || fail "--to and --marker are required." 2
 [[ ${marker} != */* && ${former_marker} != */* ]] || fail "A marker is a file name, not a path." 2
+# `.` and `..` are in every folder, and a pattern would spare other files than the marker when the old ones go.
+for name in "${marker}" "${former_marker}"; do
+    [[ ${name} != . && ${name} != .. && ${name} != *[\*\?\[\\]* ]] || fail "A marker is a plain file name." 2
+done
 [[ ${check} == true || -n ${from} ]] || fail "Give --from or --check." 2
 [[ ${to} == /* ]] || to=${PWD}/${to}
 
