@@ -13,5 +13,5 @@ they describe.
 | T4 | nightly | none |
 | Release | a version tag | `just release <version>` tags locally; a pushed tag runs `release.yml`, which takes the notes from `CHANGELOG.md` |
 
-Outside the tiers, `spike-sqlite.yml` runs the logic tests of `spikes/sqlite-in-nextcloud` on a pull request that touches
-them; it is not a required check.
+Outside the tiers, `spike-sqlite.yml` runs the logic tests of `spikes/sqlite-in-nextcloud`, and its extension against a
+throwaway Nextcloud, on a pull request that touches them; it is not a required check.

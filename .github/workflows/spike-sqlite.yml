@@ -1,5 +1,6 @@
 # The logic tests of spikes/sqlite-in-nextcloud, which the gate (check.yml) does not run. Not a required check: it starts
-# only when the spike or what it uses changes. The browser test stays a manual run (see the spike's README).
+# only when the spike or what it uses changes. `real-nextcloud` runs test/real.js against a throwaway server; the larger
+# test/browser.js, with its fake server, stays a manual run (see the spike's README).
 name: spike-sqlite
 
 on:
