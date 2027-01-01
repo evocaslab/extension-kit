@@ -558,6 +558,20 @@ describe("installing", () => {
     expect(reloads).toBe(1);
   });
 
+  it("reports folder_denied with detail when requestPermission throws", async () => {
+    kept.set("db/handles/extension", installed);
+    installed.permission = "prompt";
+    installed.requestPermission = () => Promise.reject(new DOMException("User activation required", "SecurityError"));
+    await expect((await ready()).install()).rejects.toMatchObject({
+      name: "UpdateError",
+      code: "folder_denied",
+      params: { detail: "User activation required" },
+    });
+    expect(installed.all()).toEqual(build("0.1.0"));
+    expect(kept.get("db/handles/extension")).toBe(installed);
+    expect(reloads).toBe(0);
+  });
+
   it.each(["app.html", "build.json", "manifest.json"])("keeps the old version when it stops at %s, and a second run finishes", async (path) => {
     kept.set("db/handles/extension", installed);
     const update = await ready();
@@ -628,6 +642,40 @@ describe("the remembered folder", () => {
     await expect(right.folderName()).resolves.toBe("extension");
     await right.forgetFolder();
     await expect(right.folderName()).resolves.toBeUndefined();
+  });
+
+  it("rejects as other when IndexedDB cannot be opened, and install falls back to picking", async () => {
+    const brokenDb = (error: DOMException | null): IDBFactory =>
+      ({
+        open: () => {
+          const request: { error: DOMException | null; onerror?: () => void } = { error };
+          queueMicrotask(() => {
+            request.onerror?.();
+          });
+          return request;
+        },
+      }) as unknown as IDBFactory;
+
+    await expect(
+      updater({ indexedDB: brokenDb(new DOMException("blocked", "SecurityError")) }).folderName(),
+    ).rejects.toMatchObject({ name: "UpdateError", code: "other", params: { detail: "blocked" } });
+    await expect(updater({ indexedDB: brokenDb(null) }).folderName()).rejects.toMatchObject({
+      name: "UpdateError",
+      code: "other",
+      params: { detail: "IndexedDB" },
+    });
+
+    let picks = 0;
+    const picker = () => {
+      picks += 1;
+      return Promise.resolve(installed);
+    };
+    const update = await updater({ indexedDB: brokenDb(new DOMException("blocked", "SecurityError")), picker }).find(CLOUD);
+    expect(update).toBeDefined();
+    await update?.install();
+    expect(picks).toBe(1);
+    expect(installed.all()).toEqual(build("0.2.0"));
+    expect(reloads).toBe(1);
   });
 });
 

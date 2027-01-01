@@ -8,6 +8,7 @@ class Fake implements Dir {
   readonly folders = new Map<string, Fake>();
   readonly files = new Map<string, Uint8Array>();
   failOn = "";
+  failKeys = false;
 
   getDirectoryHandle(name: string, options?: { create?: boolean }): Promise<Dir> {
     let found = this.folders.get(name);
@@ -49,6 +50,9 @@ class Fake implements Dir {
   }
 
   async *keys() {
+    if (this.failKeys) {
+      throw new Error("cannot list");
+    }
     yield* await Promise.resolve([...this.folders.keys(), ...this.files.keys()]);
   }
 
@@ -158,6 +162,20 @@ describe("writing an update", () => {
     await writeRelease(root, release(["manifest.json", "z.js", "app.html", "a.txt"]), layout);
     expect(order).toEqual(["a.txt", "z.js", "app.html", "manifest.json"]);
   });
+
+  it("still succeeds when listing a folder for stale cleanup fails", async () => {
+    const root = new Fake();
+    await writeRelease(root, release(OLD), layout);
+    const assets = root.folders.get("assets");
+    expect(assets).toBeDefined();
+    if (assets) {
+      assets.failKeys = true;
+    }
+    await expect(writeRelease(root, release(NEW), layout)).resolves.toBeUndefined();
+    for (const path of NEW) {
+      expect(root.all()).toContain(path);
+    }
+  });
 });
 
 describe("isOwnFolder", () => {
@@ -166,5 +184,11 @@ describe("isOwnFolder", () => {
     await expect(isOwnFolder(root, (path) => Promise.resolve(path))).resolves.toBe(true);
     await expect(isOwnFolder(root, () => Promise.resolve(undefined))).resolves.toBe(false);
     expect(root.all()).toEqual([]);
+  });
+
+  it("keeps the write error when removing an uncreated probe fails", async () => {
+    const root = new Fake();
+    root.getFileHandle = () => Promise.reject(new Error("read-only"));
+    await expect(isOwnFolder(root, () => Promise.resolve(undefined))).rejects.toThrow("read-only");
   });
 });
