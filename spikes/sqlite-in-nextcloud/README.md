@@ -5,19 +5,17 @@ through a person's own Nextcloud, without a server of its own? Measured on 2026-
 
 ## Answer
 
-**Provisional go (the current code has not been tested yet)**, with conditions, for small personal data: up to about
+**Provisional go**, with conditions, for small personal data: up to about
 10,000 rows and a few devices of one person. SQLite runs well inside a Manifest V3 extension, and files that are written
 once avoid that two devices write the same file. They do not make the sync safe by themselves: see [Limits](#limits).
 
 Before a real app uses it:
 
-1. Run the built extension against a real Nextcloud, signed in, through the usual reverse proxy. Cut the upload of a
-   change file midway, sync again, and check that a second device gets the change. Then sign in as another user and check
-   that sync stops. The manifest allows only `127.0.0.1`: this needs the server's address in `host_permissions`.
-2. See `test/sync.test.js` pass in `spike-sqlite.yml`, and run the browser test again
-   (see [What was not checked](#what-was-not-checked)).
-3. Build compaction. Change files are never deleted here, so the folder and the operation table only grow.
-4. Decide what happens to a copied or restored browser profile. The spike detects it and stops, unless both copies sync
+1. Run it against the server it will use, over HTTPS and through its usual reverse proxy (see
+   [Against a real Nextcloud](#against-a-real-nextcloud)). The manifest allows only `127.0.0.1`: this needs the server's
+   address in `host_permissions`.
+2. Build compaction. Change files are never deleted here, so the folder and the operation table only grow.
+3. Decide what happens to a copied or restored browser profile. The spike detects it and stops, unless both copies sync
    at the same moment; it does not repair it.
 
 No-go for several people editing one data set live, or for data that must never merge by rule (payments, stock limits).
@@ -146,14 +144,26 @@ Read on 2026-12-26; "seen" was also observed in the browser run.
 - **The Dependabot entry** for this folder goes when the spike ends: when the code moves into an app or the kit, or when
   the folder is deleted.
 
+## Against a real Nextcloud
+
+`test/real.js`, run in `spike-sqlite.yml` on 2027-01-01: the built extension in headless Chromium, signed in through the
+login page of a throwaway Nextcloud 35 (SQLite inside, plain HTTP, a small test proxy in front).
+
+- Two devices changed different rows and the same row while the server could not be reached; both ended the same and
+  the losing title was listed as a conflict.
+- The upload of a change file was cut halfway. The same sync still stored it, and the second device got the change.
+- Signed in as another user, sync and snapshot upload stopped, and nothing was written to that account.
+- The snapshot downloaded from the server passed `integrity_check` in `sqlite3`.
+- 10,000 rows: first upload 0.8 s, a new device's first sync 1.5 s, a sync with nothing new 64 ms, snapshot 0.24 s
+  (4.8 MB).
+
 ## What was not checked
 
-- `test/sync.test.js`: the 16 tests of the first version passed on 2026-12-26 in a reviewer's local copy (Node 26.14,
-  fake server). **The current code and the tests added with it have not run anywhere.** `spike-sqlite.yml` runs them on
-  the first pull request, and only on pull requests, not on `main`.
-- The browser test runs by hand only. It needs a browser download, kills processes and takes measurements, and nobody
-  has seen how stable that is on a hosted runner.
-- Nothing ran against a real Nextcloud: locks (423), quotas, sign-in, proxies. The fake server checks no cookies.
+- `spike-sqlite.yml` runs `test/sync.test.js` and `test/real.js`, only on pull requests, not on `main`.
+- `test/browser.js` runs by hand only. It needs a browser download, kills processes and takes measurements, and nobody
+  has seen how stable that is on a hosted runner. It passed on the current code on 2026-12-27.
+- Against a real Nextcloud: locks (423), quotas, HTTPS and a production reverse proxy were not tried. The cut upload went
+  through within the same sync, so the repair of a torn file was only exercised with the fake server.
 - Both devices were never open at the same time, and no other browser or operating system was tried.
 - Nobody looked into the Chrome Web Store review.
 
