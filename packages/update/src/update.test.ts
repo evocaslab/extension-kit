@@ -677,6 +677,42 @@ describe("the remembered folder", () => {
     expect(installed.all()).toEqual(build("0.2.0"));
     expect(reloads).toBe(1);
   });
+
+  it("rejects as other and closes the database when an IndexedDB transaction aborts", async () => {
+    let closed = 0;
+    const abortingDb = (error: DOMException | null): IDBFactory =>
+      ({
+        open: () => {
+          const request: { result?: unknown; onsuccess?: () => void } = {};
+          request.result = {
+            close: () => {
+              closed += 1;
+            },
+            transaction: () => {
+              const transaction: { error: DOMException | null; onabort?: () => void; objectStore?: unknown } = { error };
+              transaction.objectStore = () => ({
+                get: () => {
+                  queueMicrotask(() => transaction.onabort?.());
+                  return {};
+                },
+              });
+              return transaction;
+            },
+          };
+          queueMicrotask(() => request.onsuccess?.());
+          return request;
+        },
+      }) as unknown as IDBFactory;
+
+    await expect(
+      updater({ indexedDB: abortingDb(new DOMException("full", "QuotaExceededError")) }).folderName(),
+    ).rejects.toMatchObject({ name: "UpdateError", code: "other", params: { detail: "full" } });
+    await expect(updater({ indexedDB: abortingDb(null) }).folderName()).rejects.toMatchObject({
+      code: "other",
+      params: { detail: "IndexedDB" },
+    });
+    expect(closed).toBe(2);
+  });
 });
 
 describe("a build on the disk that is not loaded yet", () => {
