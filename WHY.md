@@ -5,6 +5,50 @@
 external input—browser object, storage area, `fetch` function, clock—is passed as an argument rather than read from
 globals. Most extensions need only some of these parts.
 
+## In plain words
+
+`extension-kit` is a set of tested helper packages for people building browser extensions, so that common jobs are not
+written again for each one.
+
+Think of a shared tool cupboard. Instead of every person making their own tools, the cupboard keeps one set that has
+been checked. You take what your job needs and leave the rest on the shelf. When a tool changes, you decide when to
+swap your old one for the new one.
+
+For example, an extension that saves nothing to a Nextcloud server can use `shell` to open its page as a pop-up or side
+panel, `theme` for light and dark, and `i18n` for English and Ukrainian, and never import `nextcloud`.
+
+Where the analogy breaks:
+
+- You do not carry tools out one by one: you install the whole kit, and your extension imports only the parts it uses.
+- It is not a finished extension: the app, its screens and its own texts are still yours to write.
+
+## Without Nextcloud
+
+Nextcloud is optional. An extension that does not talk to a Nextcloud server imports only the subpaths it uses; the
+bundler leaves `nextcloud` out, and nothing in `shell`, `theme` or `i18n` needs it:
+
+```ts
+import { createShell, viewOf } from "@evocaslab/extension-kit/shell";
+import { startTheme } from "@evocaslab/extension-kit/theme";
+import { createTranslator, genericEn, genericUk } from "@evocaslab/extension-kit/i18n";
+```
+
+## One package, not several
+
+The kit stays one installable package with subpath exports. It splits into separate npm packages only when its parts
+must be versioned apart (for example, `nextcloud` needs a breaking change that `shell` consumers should not take).
+Until then one tag, one lock-file entry and one release note are less work for every consumer. The decision and its
+trade-offs: [docs/decisions/](docs/decisions/).
+
+## Do not use it if
+
+- You are looking for a framework that builds the extension, writes the manifest and handles several browsers. The best
+  known is [WXT](https://wxt.dev/), which has its own storage and i18n helpers and is the better start for most
+  extensions. This kit is only a set of libraries, to be used with a bundler such as WXT or Vite.
+- You write plain JavaScript without a bundler: the packages ship as TypeScript source.
+- You need the kit's own words and error messages in a language other than English or Ukrainian.
+- You need a stable API: releases are `0.x`, so a minor version may break it.
+
 ## When not to use it
 
 - You want an extension build framework with manifest generation, HMR, file-based entrypoints and multi-browser

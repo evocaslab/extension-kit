@@ -3,4 +3,4 @@ kind: component
 name: "T0 commit"
 tags: [tier, initial]
 lane: Commit
-description: "The prek hooks; kit-checks runs every package's types, lint and unit tests when their files change; `dossier` checks that the generated README blocks are current. Blocks the commit."
+description: "The prek hooks; kit-checks runs every package's types, lint and unit tests when their files change; `dossier` checks that the generated README blocks are current and the needs hooks that `docs/needs.md` matches `needs.yaml`. Blocks the commit."
