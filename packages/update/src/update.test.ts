@@ -606,6 +606,45 @@ describe("installing", () => {
     expect(kept.size).toBe(0);
   });
 
+  it("still says that the folder is wrong when it cannot be forgotten", async () => {
+    kept.set("db/handles/extension", new Folder("other"));
+    const working = memoryDb(kept);
+    let removals = 0;
+    // Reads work; the transaction of the removal aborts.
+    const indexedDB = {
+      open: (database: string, version: number) => {
+        const request = working.open(database, version);
+        const db = request.result;
+        const transaction = db.transaction.bind(db);
+        db.transaction = (store, mode) => {
+          if (mode !== "readwrite") {
+            return transaction(store, mode);
+          }
+          const aborting: { error: null; onabort?: () => void; objectStore?: unknown } = { error: null };
+          aborting.objectStore = () => ({
+            delete: () => {
+              removals += 1;
+              queueMicrotask(() => aborting.onabort?.());
+              return {};
+            },
+          });
+          return aborting as unknown as IDBTransaction;
+        };
+        return request;
+      },
+    } as unknown as IDBFactory;
+
+    await expect((await ready({ indexedDB })).install()).rejects.toMatchObject({ name: "UpdateError", code: "wrong_folder" });
+    expect(removals).toBe(1);
+  });
+
+  it("tells a picker that fails from one that was closed", async () => {
+    const picker = () => Promise.reject(new DOMException("blocked", "SecurityError"));
+    const failed = { name: "UpdateError", code: "other", params: { detail: "blocked" } };
+    await expect((await ready({ picker })).install()).rejects.toMatchObject(failed);
+    await expect(updater({ picker }).chooseFolder()).rejects.toMatchObject(failed);
+  });
+
   it("says that the picker was closed, or that there is none", async () => {
     const picker = () => Promise.reject(new DOMException("closed", "AbortError"));
     await expect((await ready({ picker })).install()).rejects.toMatchObject({ code: "no_folder" });
@@ -676,6 +715,42 @@ describe("the remembered folder", () => {
     expect(picks).toBe(1);
     expect(installed.all()).toEqual(build("0.2.0"));
     expect(reloads).toBe(1);
+  });
+
+  it("rejects as other and closes the database when an IndexedDB transaction aborts", async () => {
+    let closed = 0;
+    const abortingDb = (error: DOMException | null): IDBFactory =>
+      ({
+        open: () => {
+          const request: { result?: unknown; onsuccess?: () => void } = {};
+          request.result = {
+            close: () => {
+              closed += 1;
+            },
+            transaction: () => {
+              const transaction: { error: DOMException | null; onabort?: () => void; objectStore?: unknown } = { error };
+              transaction.objectStore = () => ({
+                get: () => {
+                  queueMicrotask(() => transaction.onabort?.());
+                  return {};
+                },
+              });
+              return transaction;
+            },
+          };
+          queueMicrotask(() => request.onsuccess?.());
+          return request;
+        },
+      }) as unknown as IDBFactory;
+
+    await expect(
+      updater({ indexedDB: abortingDb(new DOMException("full", "QuotaExceededError")) }).folderName(),
+    ).rejects.toMatchObject({ name: "UpdateError", code: "other", params: { detail: "full" } });
+    await expect(updater({ indexedDB: abortingDb(null) }).folderName()).rejects.toMatchObject({
+      code: "other",
+      params: { detail: "IndexedDB" },
+    });
+    expect(closed).toBe(2);
   });
 });
 
