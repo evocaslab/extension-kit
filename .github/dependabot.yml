@@ -37,6 +37,21 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
+  # Goes with the spike: remove this entry when its folder moves or is deleted.
+  - package-ecosystem: npm
+    directory: /spikes/sqlite-in-nextcloud
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
